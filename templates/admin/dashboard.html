@@ -1,0 +1,34 @@
+{% extends 'admin/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1 class="admin-title">Dashboard</h1>
+<div class="stat-grid">
+    <div class="stat"><span class="stat-value">{{ stats.users }}</span><span class="stat-label">Users</span></div>
+    <div class="stat"><span class="stat-value">{{ stats.new_users }}</span><span class="stat-label">New this week</span></div>
+    <div class="stat"><span class="stat-value">{{ stats.mails }}</span><span class="stat-label">Mails</span></div>
+    <div class="stat"><span class="stat-value">{{ stats.deleted_mails }}</span><span class="stat-label">Deleted mails</span></div>
+    <div class="stat"><span class="stat-value">{{ stats.banned }}</span><span class="stat-label">Banned</span></div>
+    <div class="stat"><span class="stat-value">{{ stats.admins }}</span><span class="stat-label">Admins</span></div>
+</div>
+
+<section class="admin-card">
+    <div class="card-head"><h2>Newest users</h2><a href="{{ url_for('admin.users') }}">All users</a></div>
+    <ul class="row-list">
+        {% for u in recent_users %}
+        <li><a class="row-link" href="{{ url_for('admin.user_detail', user_id=u.id) }}">
+            <span class="row-main"><strong>{{ u.username }}</strong><span class="muted">{{ u.email }}</span></span>
+            <span class="muted small">{{ u.created_at | admin_time }}</span>
+        </a></li>
+        {% else %}
+        <li class="empty">No users yet.</li>
+        {% endfor %}
+    </ul>
+</section>
+
+<section class="admin-card">
+    <div class="card-head"><h2>Recent admin activity</h2><a href="{{ url_for('admin.activity_log') }}">Full log</a></div>
+    <ul class="row-list">
+        {% for entry in recent_log %}{% include 'admin/_log_entry.html' %}{% else %}<li class="empty">Nothing yet.</li>{% endfor %}
+    </ul>
+</section>
+{% endblock %}

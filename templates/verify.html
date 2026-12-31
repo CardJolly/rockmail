@@ -1,0 +1,29 @@
+{% extends 'auth_base.html' %}
+{% from '_form_field.html' import field %}
+
+{% block title %}Verify your email{% endblock %}
+
+{% block content %}
+<h1 class="auth-title">Verify your email</h1>
+<p class="auth-subtitle">Enter the 6-digit code we sent to <strong>{{ email }}</strong>. It expires in 10 minutes.</p>
+
+<form method="post" class="auth-form" novalidate>
+    {{ form.hidden_tag() }}
+    {{ field(form.code, extra_class='auth-code',inputmode='numeric', autocomplete='one-time-code', maxlength=6, autofocus=true) }}
+    <button type="submit" class="auth-button">Verify</button>
+</form>
+
+<form method="post" action="{{ url_for('auth.resend_code') }}" class="auth-resend">
+    {{ resend_form.hidden_tag() }}
+    <span>Didn't get it?</span>
+    <button type="submit" class="auth-link-button" id="resendBtn" data-cooldown="{{ cooldown }}" {% if cooldown %}disabled{% endif %}>
+        Resend code
+    </button>
+</form>
+
+<p class="auth-footer"><a href="{{ url_for('auth.register') }}">Use a different email</a></p>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/verify.js') }}"></script>
+{% endblock %}

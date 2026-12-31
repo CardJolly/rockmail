@@ -1,0 +1,10 @@
+{% set labels = {'ban': 'banned', 'unban': 'unbanned', 'make_admin': 'made an admin', 'remove_admin': 'removed admin from', 'sign_out': 'signed out everywhere', 'settings': 'changed site settings', 'unlock': 'unlocked', 'switches': 'changed switches', 'block_ip': 'blocked IP', 'unblock_ip': 'unblocked IP', 'grant_access': 'gave access to', 'change_access': 'changed access for', 'revoke_access': 'revoked access for', 'pass_days': 'changed pass lengths', 'pause_contact': 'set pause contact'} %}
+<li class="log-entry">
+    <span class="log-what">
+        <strong>{{ entry.admin.username if entry.admin else 'Deleted admin' }}</strong>
+        {{ labels.get(entry.action, entry.action) }}
+        {% if entry.target %}<a href="{{ url_for('admin.user_detail', user_id=entry.target.id) }}">{{ entry.target.username }}</a>{% endif %}
+        {% if entry.detail %}<span class="log-detail">: {{ entry.detail }}</span>{% endif %}
+    </span>
+    <time class="log-time">{{ entry.created_at | admin_time }}</time>
+</li>

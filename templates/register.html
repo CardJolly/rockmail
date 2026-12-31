@@ -1,0 +1,27 @@
+{% extends 'auth_base.html' %}
+{% from '_form_field.html' import field %}
+
+{% block title %}Create your account{% endblock %}
+
+{% block content %}
+<h1 class="auth-title">Create your account</h1>
+<p class="auth-subtitle">We'll send a code to verify your email.</p>
+
+<form method="post" class="auth-form" novalidate>
+    {{ form.hidden_tag() }}
+
+    <div class="auth-trap" aria-hidden="true">
+        <label for="website">Website</label>
+        {{ form.website(id='website', tabindex='-1', autocomplete='off') }}
+    </div>
+
+    {{ field(form.username, autocomplete='username', maxlength=20) }}
+    {{ field(form.email, type='email', autocomplete='email', maxlength=254) }}
+    {{ field(form.password, autocomplete='new-password', maxlength=128) }}
+    {{ field(form.confirm_password, autocomplete='new-password', maxlength=128) }}
+
+    <button type="submit" class="auth-button">Create account</button>
+</form>
+
+<p class="auth-footer">Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+{% endblock %}

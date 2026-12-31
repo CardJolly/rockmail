@@ -1,0 +1,9 @@
+{% extends 'auth_base.html' %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+<h1 class="auth-title">{{ heading }}</h1>
+<p class="auth-subtitle">{{ text }}</p>
+<p class="auth-footer"><a href="{{ url_for('auth.login') }}">Back to sign in</a></p>
+{% endblock %}

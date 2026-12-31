@@ -1,0 +1,15 @@
+{% extends 'admin/base.html' %}
+{% block title %}Activity log{% endblock %}
+{% block content %}
+<h1 class="admin-title">Activity log</h1>
+<ul class="row-list admin-card">
+    {% for entry in entries %}{% include 'admin/_log_entry.html' %}{% else %}<li class="empty">Nothing yet.</li>{% endfor %}
+</ul>
+{% if pages > 1 %}
+<nav class="pager">
+    {% if page > 1 %}<a href="{{ url_for('admin.activity_log', page=page - 1) }}">Previous</a>{% endif %}
+    <span>Page {{ page }} of {{ pages }}</span>
+    {% if page < pages %}<a href="{{ url_for('admin.activity_log', page=page + 1) }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

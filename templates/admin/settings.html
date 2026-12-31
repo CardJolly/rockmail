@@ -1,0 +1,96 @@
+{% extends 'admin/base.html' %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1 class="admin-title">Settings</h1>
+<form method="post" enctype="multipart/form-data" class="admin-card admin-form" novalidate>
+    {{ form.hidden_tag() }}
+    <label class="field">
+        <span class="field-label">{{ form.site_name.label.text }}</span>
+        {{ form.site_name(maxlength=40) }}
+        <span class="muted small">Shows in page titles, on the sign-in pages and in code emails.</span>
+        {% for e in form.site_name.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+    </label>
+
+    <div class="field">
+        <span class="field-label">Logo</span>
+        <div class="logo-row">
+            <div class="logo-preview" id="logoPreview">
+                <img id="logoImg" alt=""{% if logo_url %} src="{{ logo_url }}"{% else %} hidden{% endif %}>
+                <span id="logoNone" class="muted small"{% if logo_url %} hidden{% endif %}>No logo (the default one is used)</span>
+            </div>
+            <div class="logo-actions">
+                <label for="logo" class="btn">{{ 'Change logo' if logo_url else 'Upload logo' }}</label>
+                <button type="button" class="btn" id="logoRemove"{% if not logo_url %} hidden{% endif %}>Remove</button>
+            </div>
+        </div>
+        {{ form.logo(id='logo', accept='image/jpeg,image/png,image/webp', class='visually-hidden') }}
+        {{ form.remove_logo(id='removeLogo', class='visually-hidden', tabindex='-1', **{'aria-hidden': 'true'}) }}
+        <span class="muted small">Shows at the top of every email and on the sign-in pages. JPEG, PNG or WebP, up to 2 MB. A transparent PNG looks best on the dark background.</span>
+        {% for e in form.logo.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+    </div>
+
+    <div class="field">
+        <span class="field-label">App icon</span>
+        <div class="logo-row">
+            <div class="app-icon-preview">
+                <img id="appIconImg" src="{{ app_icons.icon192 }}" alt="App icon"
+                     data-default="{{ url_for('static', filename='icons/icon-192.png') }}">
+            </div>
+            <div class="logo-actions">
+                <label for="appIcon" class="btn">{{ 'Change icon' if not app_icons.is_default else 'Upload icon' }}</label>
+                <button type="button" class="btn" id="appIconRemove"{% if app_icons.is_default %} hidden{% endif %}>Use default</button>
+            </div>
+        </div>
+        <span class="muted small" id="appIconStatus">{{ 'Using the default RockMail icon.' if app_icons.is_default else 'Using your uploaded icon.' }}</span>
+        {{ form.app_icon(id='appIcon', accept='image/jpeg,image/png,image/webp', class='visually-hidden') }}
+        {{ form.remove_app_icon(id='removeAppIcon', class='visually-hidden', tabindex='-1', **{'aria-hidden': 'true'}) }}
+        <span class="muted small">The icon on phone home screens and the browser tab. Use a square picture, at least {{ min_icon }}&times;{{ min_icon }} (512&times;512 looks best). It's placed on the app's dark background. Phones that already installed the app may keep the old icon: Android updates it within about a day; iPhone only after the app is removed and added again.</span>
+        {% for e in form.app_icon.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+    (function() {
+        const input = document.getElementById('logo');
+        const img = document.getElementById('logoImg');
+        const none = document.getElementById('logoNone');
+        const remove = document.getElementById('logoRemove');
+        const flag = document.getElementById('removeLogo');
+        function show(src) {
+            if (src) img.src = src; else img.removeAttribute('src');
+            img.hidden = !src;
+            none.hidden = !!src;
+            remove.hidden = !src;
+        }
+        input.addEventListener('change', function() {
+            if (this.files[0]) { flag.checked = false; show(URL.createObjectURL(this.files[0])); }
+        });
+        remove.addEventListener('click', function() { input.value = ''; flag.checked = true; show(''); });
+    })();
+
+    (function() {
+        const input = document.getElementById('appIcon');
+        const img = document.getElementById('appIconImg');
+        const remove = document.getElementById('appIconRemove');
+        const flag = document.getElementById('removeAppIcon');
+        const status = document.getElementById('appIconStatus');
+        input.addEventListener('change', function() {
+            if (!this.files[0]) return;
+            flag.checked = false;
+            img.src = URL.createObjectURL(this.files[0]);
+            remove.hidden = false;
+            status.textContent = 'New icon picked. Save to use it.';
+        });
+        remove.addEventListener('click', function() {
+            input.value = '';
+            flag.checked = true;
+            img.src = img.dataset.default;
+            remove.hidden = true;
+            status.textContent = 'The default RockMail icon will be used after you save.';
+        });
+    })();
+</script>
+{% endblock %}

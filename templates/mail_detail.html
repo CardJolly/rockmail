@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{{ mail.subject }} - {{ site_name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mail_detail.css') }}">
+    {% include '_pwa_head.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/sheet.css') }}">
+</head>
+{% import "_icons.html" as icons %}
+<body>
+    <header class="mail-toolbar">
+        <a href="{{ url_for('mail.index') }}" class="toolbar-btn toolbar-back" aria-label="Back to inbox">
+            {{ icons.back() }}
+        </a>
+
+        <div class="toolbar-actions">
+            <button type="button" class="toolbar-btn" aria-label="Archive">{{ icons.archive() }}</button>
+
+            <form method="post" action="{{ url_for('mail.delete_mail', mail_id=mail.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="toolbar-btn" aria-label="Delete">{{ icons.trash() }}</button>
+            </form>
+
+            <form method="post" action="{{ url_for('mail.mark_unread', mail_id=mail.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="toolbar-btn" aria-label="Mark as unread">{{ icons.mark_unread() }}</button>
+            </form>
+
+            <button type="button" class="toolbar-btn" id="contentOpen" aria-label="Edit email">{{ icons.more() }}</button>
+        </div>
+    </header>
+
+    <section class="mail-heading">
+        <h1 class="mail-subject">{{ mail.subject }} <span class="mail-label">Inbox</span></h1>
+        <button type="button" class="star-btn" aria-label="Star">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="12,2.6 14.53,9.12 21.51,9.51 16.09,13.93 17.88,20.69 12,16.9 6.12,20.69 7.91,13.93 2.49,9.51 9.47,9.12"/>
+            </svg>
+        </button>
+    </section>
+
+    {% set owner_name = current_user.username %}
+    {% include '_mail_card.html' %}
+
+    <nav class="reply-bar" aria-label="Reply options">
+        <button type="button" class="reply-pill">
+            <svg viewBox="0 0 14 11" aria-hidden="true">
+                <polyline points="4.8,1 1,4.6 4.8,8.2"/>
+                <path d="M1.4 4.6H8.6a4 4 0 0 1 4 4v1.6"/>
+            </svg>
+            <span>Reply</span>
+        </button>
+        <button type="button" class="reply-pill">
+            <svg viewBox="0 0 14 11" aria-hidden="true">
+                <polyline points="9.2,1 13,4.6 9.2,8.2"/>
+                <path d="M12.6 4.6H5.4a4 4 0 0 0-4 4v1.6"/>
+            </svg>
+            <span>Forward</span>
+        </button>
+        <button type="button" class="reply-emoji" aria-label="Add reaction">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+                <circle class="emoji-ring" cx="8" cy="8" r="5.95"/>
+                <circle cx="5.9" cy="6.6" r="0.95"/>
+                <circle cx="10.1" cy="6.6" r="0.95"/>
+                <path d="M5.1 9h5.8a2.9 2.9 0 0 1-5.8 0Z"/>
+            </svg>
+        </button>
+    </nav>
+
+
+    {% macro field_errors(field) %}
+        {% for error in field.errors %}<p class="compose-error">{{ error }}</p>{% endfor %}
+    {% endmacro %}
+
+    {% macro ticket_fields(entry, number) %}
+        <fieldset class="ticket-edit" data-ticket>
+            <div class="ticket-edit-head">
+                <span class="ticket-edit-title">Ticket <span data-ticket-number>{{ number }}</span></span>
+                <button type="button" class="compose-text-btn compose-remove" data-ticket-remove>Remove</button>
+            </div>
+            <div class="compose-field">
+                {{ entry.form.title.label(class='compose-label-text') }}
+                {{ entry.form.title(class='compose-input', maxlength=80) }}
+                {{ field_errors(entry.form.title) }}
+            </div>
+            <div class="ticket-edit-seats">
+                {% for name in ('section', 'row', 'seat') %}
+                    <div class="compose-field">
+                        {{ entry.form[name].label(class='compose-label-text') }}
+                        {{ entry.form[name](class='compose-input', maxlength=12, autocomplete='off') }}
+                        {{ field_errors(entry.form[name]) }}
+                    </div>
+                {% endfor %}
+            </div>
+        </fieldset>
+    {% endmacro %}
+
+    {% set f = content_form %}
+    {% set photo_now = saved_event_photo if not f.remove_event_photo.data else none %}
+    <div class="sheet-overlay" id="contentOverlay"></div>
+    <section class="compose-sheet" id="contentSheet" role="dialog" aria-modal="true" aria-labelledby="contentTitle"
+             aria-hidden="true" data-open-on-load="{{ 'true' if content_open else 'false' }}" data-max-tickets="{{ max_tickets }}"
+             data-saved-photo="{{ photo_now or '' }}">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <form method="post" action="{{ url_for('mail.edit_content', mail_id=mail.id) }}" enctype="multipart/form-data"
+              class="compose-form" id="contentForm" novalidate>
+            {{ f.hidden_tag() }}
+
+            <header class="sheet-header">
+                <button type="button" class="sheet-close" id="contentClose" aria-label="Close">
+                    <svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/></svg>
+                </button>
+                <h2 class="sheet-title" id="contentTitle">Edit email</h2>
+                <button type="submit" class="sheet-send">Save</button>
+            </header>
+
+            <div class="sheet-body">
+                <h3 class="sheet-section">Order</h3>
+                <div class="compose-field">
+                    {{ f.order_number.label(class='compose-label-text') }}
+                    {{ f.order_number(class='compose-input', maxlength=30, autocomplete='off', placeholder='65389/MTk') }}
+                    <p class="compose-hint">Shows in the banner as "Order #65389/MTk".</p>
+                    {{ field_errors(f.order_number) }}
+                </div>
+
+                <h3 class="sheet-section">Event</h3>
+                <div class="compose-avatar-row">
+                    <label class="event-photo-preview" for="eventPhoto">
+                        <span class="event-photo-empty" id="eventPhotoEmpty"{% if photo_now %} hidden{% endif %}>No photo</span>
+                        <img id="eventPhotoImg" alt=""{% if photo_now %} src="{{ photo_now }}"{% else %} hidden{% endif %}>
+                    </label>
+                    <div class="compose-avatar-actions">
+                        <label for="eventPhoto" class="compose-text-btn" id="eventPhotoLabel">{{ 'Change photo' if photo_now else 'Add photo' }}</label>
+                        <button type="button" class="compose-text-btn compose-remove" id="eventPhotoRemove"{% if not photo_now %} hidden{% endif %}>Remove</button>
+                        <p class="compose-hint">Optional. JPEG, PNG or WebP, up to 2 MB.</p>
+                        {{ f.event_photo(id='eventPhoto', accept='image/jpeg,image/png,image/webp', class='compose-file') }}
+                        {{ f.remove_event_photo(id='eventPhotoRemoveFlag', class='compose-file', tabindex='-1', **{'aria-hidden': 'true'}) }}
+                        {{ field_errors(f.event_photo) }}
+                    </div>
+                </div>
+                <div class="compose-field">
+                    {{ f.event_title.label(class='compose-label-text') }}
+                    {{ f.event_title(class='compose-input', maxlength=80) }}
+                    {{ field_errors(f.event_title) }}
+                </div>
+                <div class="compose-field">
+                    {{ f.event_venue.label(class='compose-label-text') }}
+                    {{ f.event_venue(class='compose-input compose-textarea venue-input', maxlength=120, rows=2) }}
+                    <p class="compose-hint">Press Enter to start a new line.</p>
+                    {{ field_errors(f.event_venue) }}
+                </div>
+                <div class="compose-field">
+                    {{ f.event_at.label(class='compose-label-text') }}
+                    {{ f.event_at(class='compose-input') }}
+                    {{ field_errors(f.event_at) }}
+                </div>
+
+                <h3 class="sheet-section">Tickets</h3>
+                <div class="compose-field">
+                    {{ f.ticket_label.label(class='compose-label-text') }}
+                    {{ f.ticket_label(class='compose-input', maxlength=40) }}
+                    <p class="compose-hint">The count in front ("2x") follows the number of tickets.</p>
+                    {{ field_errors(f.ticket_label) }}
+                </div>
+                <div class="ticket-edit-list" id="ticketList">
+                    {% for entry in f.tickets %}{{ ticket_fields(entry, loop.index) }}{% endfor %}
+                </div>
+                <button type="button" class="ticket-add" id="ticketAdd">+ Add ticket</button>
+                <p class="compose-hint" id="ticketLimit">Up to {{ max_tickets }} tickets.</p>
+
+                <h3 class="sheet-section">Payment Summary</h3>
+                <div class="compose-field">
+                    {{ f.seating.label(class='compose-label-text') }}
+                    {{ f.seating(class='compose-input', maxlength=80) }}
+                    {{ field_errors(f.seating) }}
+                </div>
+                <div class="payment-edit-row">
+                    <div class="compose-field">
+                        {{ f.currency.label(class='compose-label-text') }}
+                        {{ f.currency(class='compose-input') }}
+                        {{ field_errors(f.currency) }}
+                    </div>
+                    <div class="compose-field">
+                        {{ f.price.label(class='compose-label-text') }}
+                        {{ f.price(class='compose-input', inputmode='decimal', type='number', min='0', max='999999.99', step='0.01') }}
+                        {{ field_errors(f.price) }}
+                    </div>
+                </div>
+                <p class="compose-hint">The total (price × number of tickets) shows in grey at the bottom.</p>
+            </div>
+        </form>
+
+        <template id="ticketTemplate">{{ ticket_fields(f.tickets.entries[0], '') | replace('tickets-0-', 'tickets-__i__-') }}</template>
+    </section>
+
+    <script src="{{ url_for('static', filename='js/email_content.js') }}"></script>
+    <script>
+        document.querySelectorAll('[data-noop]').forEach(link => link.addEventListener('click', e => e.preventDefault()));
+
+        const el = document.querySelector('time.card-time');
+        const when = new Date(el.getAttribute('datetime'));
+        if (!isNaN(when)) {
+            const isToday = when.toDateString() === new Date().toDateString();
+            el.textContent = isToday
+                ? when.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+                : when.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+    </script>
+</body>
+</html>

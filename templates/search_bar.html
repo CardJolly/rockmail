@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Inbox - {{ site_name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/search_bar.css') }}">
+    {% include '_pwa_head.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/sheet.css') }}">
+</head>
+<body>
+    {% import "_icons.html" as icons %}
+
+    <!-- Selection bar (shown after a long press) -->
+    <header class="select-bar" id="selectBar">
+        <div class="select-bar-left">
+            <button type="button" class="select-btn select-exit" id="selectExit" aria-label="Cancel selection">{{ icons.back() }}</button>
+            <span class="select-count" id="selectCount" aria-live="polite">0</span>
+        </div>
+        <div class="select-actions">
+            <button type="button" class="select-btn" aria-label="Archive">{{ icons.archive() }}</button>
+
+            <form method="post" action="{{ url_for('mail.bulk_delete') }}" class="select-form" id="bulkDeleteForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="select-btn" aria-label="Delete">{{ icons.trash() }}</button>
+            </form>
+
+            <form method="post" action="{{ url_for('mail.bulk_mark') }}" class="select-form" id="bulkMarkForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" id="bulkMarkAction" value="unread">
+                <button type="submit" class="select-btn" id="bulkMarkBtn" aria-label="Mark as unread">
+                    {{ icons.mark_unread('when-unread') }}
+                    {{ icons.mark_read('when-read') }}
+                </button>
+            </form>
+
+            <button type="button" class="select-btn" id="selectMore" aria-label="Edit mail">{{ icons.more() }}</button>
+        </div>
+    </header>
+
+    <div class="select-all-row" id="selectAllRow">
+        <button type="button" class="select-all-btn" id="selectAllBtn" aria-pressed="false">
+            <span class="select-checkbox" aria-hidden="true">{{ icons.checkmark() }}</span>
+            <span>Select all</span>
+        </button>
+    </div>
+
+    <div class="search-container">
+        <div class="search-bar">
+            <!-- Hamburger Menu Button -->
+            <button class="hamburger-btn" id="hamburgerBtn" aria-label="Menu" aria-controls="sidebar" aria-expanded="false">
+                <div class="hamburger-line"></div>
+                <div class="hamburger-line"></div>
+                <div class="hamburger-line"></div>
+            </button>
+
+            <!-- Search Input -->
+            <input
+                type="text"
+                class="search-input"
+                id="searchInput"
+                placeholder="Search in mail"
+                autocomplete="off"
+            />
+
+            <!-- Compose Button -->
+            <button class="compose-btn" id="composeBtn" aria-label="Account: {{ current_user.username }}">
+                {{ current_user.username | initial }}
+            </button>
+        </div>
+    </div>
+
+    <div class="all-inboxes-header">
+        <h2>All inboxes</h2>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="inbox-flash inbox-flash-{{ category }}" role="alert">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="mail-list">
+        {% for mail in mails %}
+        <a href="{{ url_for('mail.mail_detail', mail_id=mail.id) }}" class="mail-item{% if mail.is_unread %} unread{% endif %}{% if loop.last %} mail-item-last{% endif %}"
+           data-mail-id="{{ mail.id }}" data-unread="{{ '1' if mail.is_unread else '0' }}"
+           data-edit-url="{{ url_for('mail.edit_mail', mail_id=mail.id) }}"
+           data-sender="{{ mail.sender_name }}" data-subject="{{ mail.subject }}"
+           data-description="{{ mail.description }}" data-sent-at="{{ mail.sent_at | iso_utc }}"
+           data-avatar="{{ mail.avatar_url or '' }}" data-show-description="{{ '1' if mail.show_description else '0' }}">
+            <span class="mail-avatar-wrap">
+                {% if mail.avatar_url %}
+                    <img class="mail-avatar mail-avatar-img" src="{{ mail.avatar_url }}" alt="" loading="lazy" draggable="false">
+                {% else %}
+                    <div class="mail-avatar" style="background: {{ mail.sender_name | avatar_color }};">{{ mail.sender_name | initial }}</div>
+                {% endif %}
+                <span class="mail-check" aria-hidden="true">{{ icons.checkmark() }}</span>
+            </span>
+            <div class="mail-content">
+                <div class="mail-top">
+                    <div class="mail-sender">{{ mail.sender_name }}</div>
+                    <div class="mail-time-wrap">
+                        <time class="mail-time" datetime="{{ mail.sent_at | iso_utc }}">{{ mail.sent_at | mail_when }}</time>
+                        {% if mail.is_unread %}<span class="mail-unread-dot" aria-label="Unread"></span>{% endif %}
+                    </div>
+                </div>
+                <div class="mail-bottom">
+                    <div class="mail-writings">
+                        <div class="mail-preview">{{ mail.subject }}</div>
+                        <div class="mail-preview">{{ mail.description }}</div>
+                    </div>
+                    <div class="mail-star">☆</div>
+                </div>
+            </div>
+        </a>
+        {% else %}
+        <div class="mail-empty">
+            <p class="mail-empty-title">No emails yet</p>
+            <p class="mail-empty-text">Tap Compose to add your first one.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebar" aria-label="Main menu" aria-hidden="true">
+        <div class="sidebar-account">
+            <div class="sidebar-username">{{ current_user.username }}</div>
+            <div class="sidebar-email">{{ current_user.email }}</div>
+            {% set pass_days_left = access_days_left(current_user) %}
+            {% if pass_days_left %}
+            <div class="sidebar-access">Access: {{ pass_days_left }} day{{ '' if pass_days_left == 1 else 's' }} left</div>
+            {% endif %}
+        </div>
+        {% if current_user.is_admin %}
+        <a href="{{ url_for('admin.dashboard') }}" class="sidebar-link">Admin</a>
+        {% endif %}
+        <button type="button" class="sidebar-link" id="installApp" hidden>Install app</button>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="sidebar-logout">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="sidebar-logout-btn">Sign out</button>
+        </form>
+    </aside>
+
+    <div class="undo-toast info-toast hidden" id="infoToast" role="status" aria-live="polite"></div>
+
+    {% if undo %}
+    <div class="undo-toast" id="undoToast" role="status">
+        <span>{{ 'Email deleted' if undo.count == 1 else undo.count ~ ' emails deleted' }}</span>
+        <form method="post" action="{{ url_for('mail.restore_mails', token=undo.token) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="undo-btn">Undo</button>
+        </form>
+    </div>
+    {% endif %}
+
+    <!-- iPhone has no install prompt: this explains Share > Add to Home Screen. -->
+    <div class="ios-install" id="iosInstall" role="dialog" aria-modal="true" aria-labelledby="iosInstallTitle" hidden>
+        <div class="ios-install-card">
+            <img src="{{ app_icons.apple }}" alt="" class="ios-install-icon">
+            <h2 id="iosInstallTitle">Install {{ site_name }}</h2>
+            <ol>
+                <li>Tap the <strong>Share</strong> button
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 11v9h14v-9"/></svg>
+                    in Safari's toolbar.</li>
+                <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+                <li>Tap <strong>Add</strong>.</li>
+            </ol>
+            <button type="button" class="ios-install-close" id="iosInstallClose">Got it</button>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    {% set unread_count = mails | selectattr('is_unread') | list | length %}
+    <nav class="bottom-nav">
+        <a href="{{ url_for('mail.index') }}" class="nav-tab nav-tab-active" aria-label="Mail{% if unread_count %}, {{ unread_count }} unread{% endif %}">
+            <span class="nav-pill">
+                <svg class="nav-icon" viewBox="0 -960 960 960" aria-hidden="true">
+                    <path d="M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm320-280 320-200v-80L480-520 160-720v80l320 200Z"/>
+                </svg>
+                {% if unread_count %}<span class="nav-badge">{{ unread_count if unread_count < 100 else '99+' }}</span>{% endif %}
+            </span>
+        </a>
+        <a href="#" class="nav-tab" aria-label="Meet">
+            <span class="nav-pill">
+                <svg class="nav-icon-meet" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="2.5" y="5" width="14.5" height="14" rx="2.5"/>
+                    <path d="M17 10.5 21.5 7v10L17 13.5Z"/>
+                    <circle class="meet-dot" cx="6.5" cy="15.5" r="1.4"/>
+                </svg>
+            </span>
+        </a>
+    </nav>
+
+    <!-- Floating Compose Button -->
+    <button class="floating-compose" id="floatingCompose" aria-label="Compose">
+        <svg class="compose-pencil" viewBox="0 -960 960 960" aria-hidden="true">
+            <path d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z"/>
+        </svg>
+        <span class="compose-label">Compose</span>
+    </button>
+
+    {% macro compose_errors(field) %}
+        {% for error in field.errors %}<p class="compose-error">{{ error }}</p>{% endfor %}
+    {% endmacro %}
+
+    <!-- Compose Sheet -->
+    <div class="sheet-overlay" id="composeOverlay"></div>
+    {% set editing_avatar = edit_mail.avatar_url if edit_mail and not compose_form.remove_picture.data else none %}
+    <section class="compose-sheet" id="composeSheet" role="dialog" aria-modal="true"
+             aria-labelledby="composeTitle" aria-hidden="true" data-open-on-load="{{ 'true' if compose_open else 'false' }}"
+             data-mode="{{ 'edit' if edit_mail else 'compose' }}" data-compose-action="{{ url_for('mail.compose') }}" data-saved-avatar="{{ editing_avatar or '' }}">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <form method="post" action="{{ url_for('mail.edit_mail', mail_id=edit_mail.id) if edit_mail else url_for('mail.compose') }}" enctype="multipart/form-data"
+              class="compose-form" id="composeForm" novalidate>
+            {{ compose_form.hidden_tag() }}
+
+            <header class="sheet-header">
+                <button type="button" class="sheet-close" id="composeClose" aria-label="Close">
+                    <svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/></svg>
+                </button>
+                <h2 class="sheet-title" id="composeTitle">{{ 'Edit mail' if edit_mail else 'New email' }}</h2>
+                <button type="submit" class="sheet-send" id="composeSubmit">{{ 'Save' if edit_mail else 'Send' }}</button>
+            </header>
+
+            <div class="sheet-body">
+                <div class="compose-avatar-row">
+                    <label class="compose-avatar" for="composePicture" id="composeAvatar">
+                        <span class="compose-avatar-letter" id="composeAvatarLetter"{% if editing_avatar %} hidden{% endif %}>?</span>
+                        <img class="compose-avatar-img" id="composeAvatarImg" alt=""{% if editing_avatar %} src="{{ editing_avatar }}"{% else %} hidden{% endif %}>
+                    </label>
+                    <div class="compose-avatar-actions">
+                        <label for="composePicture" class="compose-text-btn" id="composePictureLabel">{{ 'Change picture' if editing_avatar else 'Add picture' }}</label>
+                        <button type="button" class="compose-text-btn compose-remove" id="composePictureRemove"{% if not editing_avatar %} hidden{% endif %}>Remove</button>
+                        {{ compose_form.remove_picture(id='composeRemovePicture', class='compose-file', tabindex='-1', **{'aria-hidden': 'true'}) }}
+                        <p class="compose-hint">Optional. JPEG, PNG or WebP, up to 2 MB.</p>
+                        {{ compose_form.picture(id='composePicture', accept='image/jpeg,image/png,image/webp', class='compose-file') }}
+                        {{ compose_errors(compose_form.picture) }}
+                    </div>
+                </div>
+
+                <div class="compose-field">
+                    {{ compose_form.sender_name.label(class='compose-label-text', for='composeSender') }}
+                    {{ compose_form.sender_name(id='composeSender', class='compose-input', maxlength=60, autocomplete='off', placeholder='Railway') }}
+                    {{ compose_errors(compose_form.sender_name) }}
+                </div>
+
+                <div class="compose-field">
+                    {{ compose_form.subject.label(class='compose-label-text', for='composeSubject') }}
+                    {{ compose_form.subject(id='composeSubject', class='compose-input', maxlength=120, autocomplete='off', placeholder='Trial Plan Alert') }}
+                    {{ compose_errors(compose_form.subject) }}
+                </div>
+
+                <div class="compose-field">
+                    {{ compose_form.description.label(class='compose-label-text', for='composeDescription') }}
+                    {{ compose_form.description(id='composeDescription', class='compose-input compose-textarea', maxlength=500, rows=5, placeholder='Your trial expires tomorrow. Heads up...') }}
+                    {{ compose_errors(compose_form.description) }}
+                </div>
+
+                <div class="compose-field">
+                    <label class="compose-label-text" for="composeWhen">Date and time</label>
+                    <input type="datetime-local" id="composeWhen" class="compose-input" required>
+                    <p class="compose-hint">Today shows the time (3:20 PM). Other days show the date (Dec 23).</p>
+                    {{ compose_errors(compose_form.sent_at) }}
+                </div>
+
+                <label class="compose-switch-row" for="composeUnread">
+                    <span>
+                        <span class="compose-switch-title">Mark as unread</span>
+                        <span class="compose-hint">Shows it in bold with a blue dot.</span>
+                    </span>
+                    <span class="compose-switch">
+                        {{ compose_form.is_unread(id='composeUnread') }}
+                        <span class="compose-switch-track" aria-hidden="true"></span>
+                    </span>
+                </label>
+
+                <label class="compose-switch-row" for="composeShowDescription">
+                    <span>
+                        <span class="compose-switch-title">Show description</span>
+                        <span class="compose-hint">Off: it shows in the inbox only. On: also at the top of the opened mail.</span>
+                    </span>
+                    <span class="compose-switch">
+                        {{ compose_form.show_description(id='composeShowDescription') }}
+                        <span class="compose-switch-track" aria-hidden="true"></span>
+                    </span>
+                </label>
+            </div>
+        </form>
+    </section>
+
+    <script src="{{ url_for('static', filename='js/search_bar.js') }}"></script>
+</body>
+</html>

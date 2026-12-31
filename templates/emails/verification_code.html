@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<body style="margin:0;padding:0;background:#f4f5f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px;">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:440px;background:#ffffff;border-radius:16px;padding:32px;">
+                    <tr><td style="font-size:20px;font-weight:600;color:#07429e;padding-bottom:24px;">{{ site_name }}</td></tr>
+                    <tr><td style="font-size:16px;color:#1e1f21;padding-bottom:16px;">Hi {{ username }},</td></tr>
+                    <tr><td style="font-size:15px;color:#3c4043;padding-bottom:20px;">{{ intro or 'Use this code to verify your email address:' }}</td></tr>
+                    <tr><td style="font-size:34px;font-weight:600;letter-spacing:8px;color:#1e1f21;padding-bottom:20px;">{{ code }}</td></tr>
+                    <tr><td style="font-size:14px;color:#5f6368;padding-bottom:8px;">This code expires in {{ minutes }} minutes.</td></tr>
+                    <tr><td style="font-size:14px;color:#5f6368;">{{ footer or "If you didn't create a " ~ site_name ~ " account, you can ignore this email." }}</td></tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

@@ -1,0 +1,887 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #1e1f21;
+    color: #e0e0e0;
+}
+
+.search-container {
+    padding: 12px 16px;
+    background: #1e1f21;
+}
+
+.search-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #38393b;
+    border-radius: 26px;
+    padding: 14px 15px;
+    height: 52px;
+}
+
+.hamburger-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    color: #e0e0e0;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.hamburger-btn:hover {
+    transform: scale(1.1);
+}
+
+.hamburger-btn:active {
+    transform: scale(0.95);
+}
+
+.hamburger-line {
+    width: 16px;
+    height: 2px;
+    background: #e0e0e0;
+    border-radius: 1px;
+    transition: all 0.3s ease;
+}
+
+
+.search-input {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    color: #e0e0e0;
+    font-size: 16px;
+    padding: 0;
+    min-width: 0;
+}
+
+.search-input::placeholder {
+    color: #999999;
+}
+
+.compose-btn {
+    background: #ed4078;
+    border: none;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    color: white;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1;
+    text-box: trim-both cap alphabetic;
+    transition: all 0.2s ease;
+}
+
+.compose-btn:hover {
+    background: #d6336a;
+    transform: scale(1.1);
+}
+
+.compose-btn:active {
+    transform: scale(0.95);
+}
+
+.all-inboxes-header {
+    padding: 12px 16px;
+}
+
+.all-inboxes-header h2 {
+    margin: 0;
+    font-size: 13px;
+    color: #cecfd1;
+    font-weight: 400;
+}
+
+.mail-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.mail-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 14px;
+    margin: 1.5px 10px;
+    background: #131315;
+    /* border-left: 1px solid #2a2a2a;
+    border-right: 1px solid #2a2a2a;
+    border-top: 1px solid #2a2a2a; */
+    align-items: flex-start;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    text-decoration: none;
+    color: inherit;
+}
+
+.mail-item:hover {
+    background: #38393b;
+}
+
+.mail-item:first-child {
+    border-radius: 20px 20px 0 0;
+}
+
+.mail-item-last {
+    border-radius: 0 0 20px 20px;
+}
+
+.mail-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: white;
+    font-weight: 400;
+    font-size: 24px;
+    line-height: 1;
+    text-box: trim-both cap alphabetic;
+    flex-shrink: 0;
+}
+
+.mail-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.mail-bottom {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    justify-content: space-between;
+}
+
+.mail-writings {
+    flex: 1;
+    min-width: 0;
+}
+
+.mail-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2px;
+}
+
+.mail-sender {
+    color: #e0e0e0;
+    font-weight: 400;
+    font-size: 14px;
+}
+
+.mail-time {
+    color: #999999;
+    font-size: 13px;
+    margin-left: 8px;
+}
+
+.mail-preview {
+    font-size: 12px;
+    margin-bottom: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mail-writings > .mail-preview:first-child {
+    color: #e0e0e0;
+}
+
+.mail-writings > .mail-preview:last-child {
+    color: #999999;
+}
+
+.mail-star {
+    color: #999999;
+    font-size: 28px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.content {
+    padding: 0;
+}
+
+.mail-list {
+    padding-bottom: 96px;
+}
+
+.bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(64px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: #1e1f21;
+    display: flex;
+    z-index: 90;
+}
+
+.nav-tab {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.nav-pill {
+    position: relative;
+    width: 64px;
+    height: 32px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nav-tab-active .nav-pill {
+    background: #004a77;
+}
+
+.nav-icon {
+    width: 24px;
+    height: 24px;
+    fill: #c4c7c5;
+}
+
+.nav-icon-meet {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: #c4c7c5;
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+
+.nav-icon-meet .meet-dot {
+    fill: #c4c7c5;
+    stroke: none;
+}
+
+.nav-tab-active .nav-icon {
+    fill: #ffffff;
+}
+
+.nav-badge {
+    position: absolute;
+    top: -4px;
+    left: 34px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 10px;
+    background: #f28b82;
+    color: #410e0b;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 20px;
+    text-align: center;
+}
+
+.floating-compose {
+    position: fixed;
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    right: 16px;
+    height: 56px;
+    padding: 0 22px 0 18px;
+    background: #07429e;
+    border: none;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+    z-index: 100;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+    transition: padding 0.25s ease, gap 0.25s ease, bottom 0.3s ease;
+}
+
+.compose-label {
+    display: inline-block;
+    max-width: 100px;
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 1;
+    transition: max-width 0.25s ease, opacity 0.15s ease;
+}
+
+.floating-compose.collapsed {
+    padding: 0 16px;
+    gap: 0;
+}
+
+.floating-compose.collapsed .compose-label {
+    max-width: 0;
+    opacity: 0;
+}
+
+.compose-pencil {
+    width: 24px;
+    height: 24px;
+    fill: #ffffff;
+    flex-shrink: 0;
+}
+
+body.no-scroll {
+    overflow: hidden;
+}
+
+.sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+    z-index: 200;
+}
+
+.sidebar-overlay.open {
+    opacity: 1;
+    visibility: visible;
+}
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 300px;
+    background: #1e1f21;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    z-index: 210;
+}
+
+.sidebar.open {
+    transform: translateX(0);
+}
+
+.sidebar-account {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid #2a2a2a;
+}
+
+.sidebar-username {
+    font-size: 16px;
+    font-weight: 500;
+    color: #ffffff;
+}
+
+.sidebar-email {
+    margin-top: 4px;
+    font-size: 13px;
+    color: #999999;
+    word-break: break-all;
+}
+
+.sidebar-logout {
+    margin-top: auto;
+    padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
+}
+
+.sidebar-logout-btn {
+    width: 100%;
+    height: 44px;
+    background: #38393b;
+    border: none;
+    border-radius: 22px;
+    color: #e0e0e0;
+    font-family: inherit;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.sidebar-logout-btn:hover {
+    background: #45464a;
+}
+
+/* Inbox: unread, picture avatars, empty state, messages */
+.mail-item.unread .mail-sender,
+.mail-item.unread .mail-time,
+.mail-item.unread .mail-writings > .mail-preview:first-child {
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.mail-time-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.mail-unread-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #a8c7fa;
+}
+
+.mail-avatar-img {
+    object-fit: cover;
+    background: #38393b;
+}
+
+.mail-empty {
+    margin: 24px 10px;
+    padding: 40px 20px;
+    background: #131315;
+    border-radius: 20px;
+    text-align: center;
+}
+
+.mail-empty-title {
+    font-size: 16px;
+    color: #e0e0e0;
+    margin-bottom: 6px;
+}
+
+.mail-empty-text {
+    font-size: 14px;
+    color: #999999;
+}
+
+.inbox-flash {
+    margin: 0 10px 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+}
+
+.inbox-flash-error {
+    background: rgba(242, 139, 130, 0.12);
+    color: #f28b82;
+}
+
+.inbox-flash-success {
+    background: rgba(129, 201, 149, 0.12);
+    color: #81c995;
+}
+
+/* Long-press selection mode */
+.mail-item {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.mail-avatar-wrap {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+}
+
+.mail-check {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: #c2e7ff;
+    display: none;
+    place-items: center;
+}
+
+.mail-check .icon-check {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: #001d35;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.mail-item.selected,
+.mail-item.selected:hover {
+    background: #004a77;
+    border-radius: 18px;
+}
+
+.mail-item.selected .mail-check {
+    display: grid;
+}
+
+.select-bar,
+.select-all-row {
+    display: none;
+}
+
+body.selecting .search-container,
+body.selecting .floating-compose {
+    display: none;
+}
+
+body.selecting .select-bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: 55px;
+    padding: 0 6px 0 12.5px;
+    background: #1e1f21;
+    border-bottom: 0.5px solid #3a3b3d;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+}
+
+.select-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 14.5px;
+}
+
+.select-count {
+    font-size: 16px;
+    color: #a8c7fa;
+}
+
+.select-actions {
+    display: flex;
+    align-items: center;
+    gap: 9.5px;
+}
+
+.select-form {
+    display: contents;
+}
+
+.select-btn {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    background: none;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.select-btn:active {
+    background: rgba(168, 199, 250, 0.12);
+}
+
+.select-btn .icon {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: #a8c7fa;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.select-btn .icon .icon-fill {
+    fill: #a8c7fa;
+    stroke: none;
+}
+
+.select-btn .when-read,
+.select-btn.mark-read .when-unread {
+    display: none;
+}
+
+.select-btn.mark-read .when-read {
+    display: block;
+}
+
+body.selecting .select-all-row {
+    display: flex;
+    align-items: center;
+    height: 48px;
+    margin-bottom: 6px;
+    padding-left: 28px;
+}
+
+.select-all-btn {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    background: none;
+    border: none;
+    color: #a8c7fa;
+    font-family: inherit;
+    font-size: 17px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.select-checkbox {
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid #a8c7fa;
+    border-radius: 1.5px;
+    display: grid;
+    place-items: center;
+}
+
+.select-checkbox .icon-check {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: #001d35;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    visibility: hidden;
+}
+
+.select-all-btn[aria-pressed="true"] .select-checkbox {
+    background: #a8c7fa;
+}
+
+.select-all-btn[aria-pressed="true"] .select-checkbox .icon-check {
+    visibility: visible;
+}
+
+/* Undo message after deleting */
+.undo-toast {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    min-height: 48px;
+    padding: 0 8px 0 16px;
+    background: #e3e3e3;
+    color: #1f1f1f;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+    z-index: 95;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.undo-toast.hidden {
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+}
+
+.undo-btn {
+    height: 40px;
+    padding: 0 12px;
+    background: none;
+    border: none;
+    border-radius: 20px;
+    color: #0b57d0;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+body.has-toast .floating-compose {
+    bottom: calc(136px + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 1024px) {
+    .sidebar {
+        width: 80%;
+    }
+}
+
+@media (max-width: 480px) {
+    .search-container {
+        padding: 10px 14px;
+    }
+
+    .search-bar {
+        height: 50px;
+        padding: 13px 14px;
+    }
+
+    /* 16px or more: iPhone zooms the page into smaller text boxes. */
+    .search-input {
+        font-size: 16px;
+    }
+}
+
+@media (min-width: 768px) {
+    .search-container {
+        padding: 14px 18px;
+    }
+
+    .search-bar {
+        height: 48px;
+        padding: 12px 16px;
+    }
+}
+/* Three dots in the selection bar: edit works for one mail only, so they dim when more are selected. */
+.select-btn.select-btn-dim .icon {
+    opacity: 0.45;
+}
+
+.info-toast {
+    justify-content: center;
+    padding: 0 16px;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    height: 48px;
+    margin: 8px 12px 0;
+    padding: 0 16px;
+    border-radius: 24px;
+    color: #e0e0e0;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.sidebar-link:hover {
+    background: #303134;
+}
+
+.sidebar-access {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 4px 12px;
+    border-radius: 12px;
+    background: #0f3d2a;
+    color: #a8dab5;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* Installed app: the page runs under the phone's status bar (#1e1f21), so the top bars sit below it. */
+body {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.search-container {
+    padding-top: calc(12px + env(safe-area-inset-top));
+}
+
+body.selecting .select-bar {
+    height: calc(55px + env(safe-area-inset-top));
+    padding-top: env(safe-area-inset-top);
+}
+
+.sidebar-account {
+    padding-top: calc(24px + env(safe-area-inset-top));
+}
+
+button.sidebar-link {
+    width: calc(100% - 24px);
+    background: none;
+    border: none;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.sidebar-link[hidden] {
+    display: none;
+}
+
+/* "Install app" guide for iPhone */
+.ios-install {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.ios-install[hidden] {
+    display: none;
+}
+
+.ios-install-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 24px 20px 20px;
+    border-radius: 24px;
+    background: #2a2b2e;
+    color: #e0e0e0;
+    text-align: center;
+}
+
+.ios-install-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 15px;
+}
+
+.ios-install-card h2 {
+    margin: 12px 0 16px;
+    font-size: 19px;
+    font-weight: 500;
+    color: #ffffff;
+}
+
+.ios-install-card ol {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-left: 22px;
+    text-align: left;
+    font-size: 15px;
+    line-height: 1.4;
+}
+
+.ios-install-card svg {
+    width: 18px;
+    height: 18px;
+    margin: 0 2px;
+    vertical-align: -3px;
+    fill: none;
+    stroke: #8ab4f8;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.ios-install-close {
+    width: 100%;
+    height: 44px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 22px;
+    background: #07429e;
+    color: #ffffff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+}

@@ -1,0 +1,413 @@
+/* Bottom sheet shared by Compose/Edit mail (inbox) and Edit email (mail page). */
+
+body.no-scroll {
+    overflow: hidden;
+}
+
+/* Compose sheet */
+.sheet-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+    z-index: 300;
+}
+
+.sheet-overlay.open {
+    opacity: 1;
+    visibility: visible;
+}
+
+.compose-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 97vh;
+    height: 97dvh;
+    /* In the installed iPhone app the page runs under the status bar: keep the sheet below it. */
+    max-height: calc(100dvh - env(safe-area-inset-top) - 8px);
+    background: #1e1f21;
+    border-radius: 20px 20px 0 0;
+    transform: translateY(100%);
+    visibility: hidden;
+    transition: transform 0.35s ease, visibility 0.35s ease;
+    z-index: 310;
+    display: flex;
+    flex-direction: column;
+}
+
+.compose-sheet.open {
+    transform: translateY(0);
+    visibility: visible;
+}
+
+.sheet-handle {
+    width: 36px;
+    height: 4px;
+    margin: 8px auto 0;
+    border-radius: 2px;
+    background: #5f6368;
+    flex-shrink: 0;
+}
+
+.compose-form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+.sheet-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px 12px;
+    border-bottom: 1px solid #2a2a2a;
+}
+
+.sheet-close {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    background: none;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.sheet-close svg {
+    width: 24px;
+    height: 24px;
+    fill: #c4c7c5;
+}
+
+.sheet-title {
+    flex: 1;
+    font-size: 18px;
+    font-weight: 500;
+    color: #ffffff;
+}
+
+.sheet-send {
+    height: 40px;
+    padding: 0 20px;
+    background: #07429e;
+    border: none;
+    border-radius: 20px;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.sheet-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 16px calc(24px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.compose-avatar-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.compose-avatar {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #38393b;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.compose-avatar-letter {
+    font-size: 30px;
+    color: #ffffff;
+    line-height: 1;
+    text-box: trim-both cap alphabetic;
+}
+
+.compose-avatar-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.compose-avatar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+}
+
+.compose-text-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #8ab4f8;
+    font-family: inherit;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.compose-remove {
+    color: #f28b82;
+}
+
+.compose-file {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+}
+
+.compose-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.compose-label-text {
+    font-size: 13px;
+    color: #cecfd1;
+}
+
+.compose-input {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 16px;
+    background: #38393b;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    color: #e0e0e0;
+    font-family: inherit;
+    font-size: 16px;
+    outline: none;
+    color-scheme: dark;
+}
+
+.compose-input:focus {
+    border-color: #8ab4f8;
+}
+
+.compose-textarea {
+    resize: vertical;
+    min-height: 110px;
+    line-height: 1.4;
+}
+
+.compose-hint {
+    width: 100%;
+    font-size: 12px;
+    color: #999999;
+}
+
+.compose-error {
+    width: 100%;
+    font-size: 13px;
+    color: #f28b82;
+}
+
+.compose-switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    cursor: pointer;
+}
+
+.compose-switch-title {
+    display: block;
+    font-size: 15px;
+    color: #e0e0e0;
+    margin-bottom: 2px;
+}
+
+.compose-switch {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.compose-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.compose-switch-track {
+    display: block;
+    width: 52px;
+    height: 32px;
+    border-radius: 16px;
+    background: #38393b;
+    border: 2px solid #8e918f;
+    position: relative;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.compose-switch-track::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #8e918f;
+    transition: transform 0.2s ease, width 0.2s ease, height 0.2s ease, top 0.2s ease, background 0.2s ease;
+}
+
+.compose-switch input:checked + .compose-switch-track {
+    background: #a8c7fa;
+    border-color: #a8c7fa;
+}
+
+.compose-switch input:checked + .compose-switch-track::after {
+    top: 2px;
+    width: 24px;
+    height: 24px;
+    background: #062e6f;
+    transform: translateX(18px);
+}
+
+.compose-switch input:focus-visible + .compose-switch-track {
+    outline: 2px solid #8ab4f8;
+    outline-offset: 2px;
+}
+
+/* Edit email sheet (mail page) */
+.sheet-section {
+    margin-top: 6px;
+    padding-top: 14px;
+    border-top: 1px solid #2f3033;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: #8ab4f8;
+}
+
+.sheet-section:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+}
+
+.event-photo-preview {
+    flex-shrink: 0;
+    width: 104px;
+    aspect-ratio: 144 / 88;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #38393b;
+    cursor: pointer;
+}
+
+.event-photo-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.ticket-edit-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ticket-edit {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid #3c4043;
+    border-radius: 14px;
+    min-width: 0;
+}
+
+.ticket-edit-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 24px;
+}
+
+.ticket-edit-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: #e0e0e0;
+}
+
+.ticket-edit-seats,
+.payment-edit-row {
+    display: grid;
+    gap: 10px;
+}
+
+.ticket-edit-seats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.payment-edit-row {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+
+.ticket-add {
+    align-self: flex-start;
+    height: 40px;
+    padding: 0 18px;
+    background: none;
+    border: 1px solid #5f6368;
+    border-radius: 20px;
+    color: #a8c7fa;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.ticket-add[hidden] {
+    display: none;
+}
+
+.venue-input {
+    min-height: 72px;
+}
+
+/* Long forms scroll instead of squashing their rows. */
+.sheet-body > * {
+    flex-shrink: 0;
+}
+
+.event-photo-preview {
+    display: grid;
+    place-items: center;
+}
+
+.event-photo-empty {
+    font-size: 12px;
+    color: #9aa0a6;
+}
+
+.event-photo-preview img[hidden],
+.event-photo-empty[hidden] {
+    display: none;
+}

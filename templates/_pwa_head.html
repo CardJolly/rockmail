@@ -1,0 +1,12 @@
+{# App and icon tags for every page: favicon, home-screen icons, status bar colour, manifest. #}
+<meta name="theme-color" content="{{ theme_color }}">
+<link rel="manifest" href="{{ url_for('pwa.manifest') }}">
+<link rel="icon" href="{{ url_for('pwa.favicon') }}" sizes="any">
+<link rel="icon" href="{{ app_icons.favicon32 }}" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="{{ app_icons.apple }}">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+{# Draws the page under the iPhone status bar, so it shows the page's #1e1f21 with white clock and battery. #}
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="{{ site_name }}">
+<script src="{{ url_for('static', filename='js/pwa.js') }}" defer></script>

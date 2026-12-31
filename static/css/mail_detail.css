@@ -1,0 +1,680 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #1e1f21;
+    color: #e0e0e0;
+    /* Room for the pinned toolbar above and the pinned reply bar below. */
+    padding-top: calc(56px + env(safe-area-inset-top));
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+}
+
+.mail-toolbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    height: calc(56px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) 6px 0 0;
+    background: #1e1f21;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 9.5px;
+}
+
+.toolbar-actions form {
+    display: contents;
+}
+
+.toolbar-btn {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    background: none;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s ease;
+}
+
+.toolbar-btn:active {
+    background: rgba(227, 227, 229, 0.12);
+}
+
+.toolbar-btn:focus-visible {
+    outline: 2px solid #8ab4f8;
+    outline-offset: 0;
+}
+
+.toolbar-btn svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: #e3e3e5;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.toolbar-btn svg .icon-fill {
+    fill: #e3e3e5;
+    stroke: none;
+}
+
+.toolbar-back {
+    display: flex;
+    justify-content: flex-start;
+    padding-left: 3px;
+}
+
+.mail-heading {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    margin-top: -4px;
+    padding: 0 16px 0 24px;
+}
+
+.mail-subject {
+    flex: 1;
+    min-width: 0;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 32px;
+    color: #e3e3e3;
+    overflow-wrap: anywhere;
+}
+
+.mail-label {
+    display: inline-block;
+    height: 20px;
+    margin-left: 2.5px;
+    padding: 0 4px;
+    border-radius: 4px;
+    background: #0742a0;
+    color: #dce7fb;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 20px;
+    vertical-align: middle;
+    position: relative;
+    top: -1.5px;
+    white-space: nowrap;
+}
+
+.star-btn {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.star-btn svg {
+    width: 22.5px;
+    height: 22.5px;
+    fill: none;
+    stroke: #dadcdb;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+}
+
+.mail-card {
+    margin: 24.5px 8px 24px;
+    background: #131315;
+    border-radius: 15px;
+    padding-bottom: 16px;
+}
+
+.mail-card-header {
+    display: flex;
+    align-items: flex-start;
+    padding: 16px 5.5px 0 16px;
+}
+
+.card-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    color: #ffffff;
+    font-size: 20px;
+    line-height: 1;
+    text-box: trim-both cap alphabetic;
+    object-fit: cover;
+}
+
+.card-meta {
+    flex: 1;
+    min-width: 0;
+    margin-left: 15.2px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+/* Name and time share a line when they fit; otherwise the time wraps underneath. */
+.card-name-row {
+    max-width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    column-gap: 9px;
+}
+
+.card-sender {
+    min-width: 0;
+    max-width: 100%;
+    font-size: 15px;
+    line-height: 16px;
+    color: #ececee;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.card-time {
+    font-size: 13px;
+    line-height: 16px;
+    color: #cbcccc;
+    white-space: nowrap;
+}
+
+.card-to-me {
+    margin-top: 2px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7.8px;
+    padding: 0;
+    background: none;
+    border: none;
+    color: #cbcccc;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 18px;
+    cursor: pointer;
+}
+
+.card-to-me svg {
+    width: 8px;
+    height: 5px;
+    fill: none;
+    stroke: #cbcccc;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.card-unsubscribe,
+.card-more {
+    flex-shrink: 0;
+    height: 44px;
+    margin-top: -10.5px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.card-unsubscribe {
+    padding: 0 8px;
+    color: #a8c7fa;
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 500;
+}
+
+.card-more {
+    width: 44px;
+    display: grid;
+    place-items: center;
+}
+
+.card-more svg {
+    width: 21px;
+    height: 21px;
+    fill: #cbcccc;
+}
+
+.mail-card-body {
+    margin: 19px 16px 0;
+    padding: 0 0 16px;
+    background: #202124;
+}
+
+.email-stripe {
+    height: 5px;
+    background: #026cdf;
+}
+
+.email-webline {
+    margin: 15px 15px 0;
+    text-align: center;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10px;
+    line-height: 12px;
+    color: #cecfd1;
+}
+
+.email-weblink {
+    color: #8ab4f8;
+    text-decoration: underline;
+}
+
+.email-logo {
+    display: block;
+    margin: 12px auto 0;
+    max-width: 160px;
+    max-height: 64px;
+    object-fit: contain;
+}
+
+.reply-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 4.7px;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    background: #1e1f21;
+}
+
+.reply-pill,
+.reply-emoji {
+    background: #80cefe;
+    border: none;
+    color: #002a4d;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: filter 0.15s ease;
+}
+
+.reply-pill:active,
+.reply-emoji:active {
+    filter: brightness(0.9);
+}
+
+.reply-pill {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    border-radius: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 13.8px;
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 500;
+}
+
+.reply-pill svg {
+    width: 14.2px;
+    height: 11.1px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: #002a4d;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.reply-emoji {
+    width: 35.4px;
+    height: 35.4px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+}
+
+.reply-emoji svg {
+    width: 16px;
+    height: 16px;
+    fill: #002a4d;
+}
+
+.reply-emoji .emoji-ring {
+    fill: none;
+    stroke: #002a4d;
+    stroke-width: 1.4;
+}
+
+/* cqw = percent of this box's width, so the event row scales like the screenshot. */
+.email-content {
+    container-type: inline-size;
+    margin: 16px 0 0;
+    border: 1px solid #bebebe;
+}
+
+.event-row {
+    display: flex;
+    align-items: flex-start;
+    padding: 1.8cqw 2cqw 4.37cqw 3cqw;
+    border-bottom: 1px solid #bebebe;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.event-photo {
+    flex-shrink: 0;
+    width: 39.34cqw;
+    aspect-ratio: 144 / 88;
+    margin-top: 2.3cqw;
+    object-fit: cover;
+    display: block;
+}
+
+.event-info {
+    flex: 1;
+    min-width: 0;
+    margin-left: 8.74cqw;
+}
+
+.event-row-no-photo .event-info {
+    margin-left: 0;
+}
+
+.event-title {
+    margin-top: 2.9cqw;
+    font-size: 11px;
+    font-size: 3cqw;
+    font-weight: 700;
+    line-height: 1.15;
+    color: #e3e3e3;
+}
+
+.event-detail {
+    display: flex;
+    align-items: flex-start;
+    font-size: 10.3px;
+    font-size: 2.8cqw;
+    line-height: 1.04;
+    color: #cecfd1;
+}
+
+.event-detail svg {
+    flex-shrink: 0;
+    fill: #07467d;
+}
+
+.event-detail .cal-outline {
+    fill: none;
+    stroke: #07467d;
+    stroke-width: 1.4;
+}
+
+/* Line breaks typed in the venue box show as line breaks. */
+.event-venue-text,
+.event-title,
+.email-hero-order,
+.ticket-title,
+.payment-detail {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.event-venue {
+    margin-top: 1.7cqw;
+    padding-left: 3.83cqw;
+}
+
+.event-venue svg {
+    width: 3.83cqw;
+    height: 4.1cqw;
+    margin: 0.27cqw 5.2cqw 0 0;
+}
+
+.event-date {
+    margin-top: 4.15cqw;
+    padding-left: 6.28cqw;
+}
+
+.event-date svg {
+    width: 4.1cqw;
+    height: 4.92cqw;
+    margin-right: 4.64cqw;
+}
+
+.event-date span {
+    margin-top: 0.55cqw;
+}
+
+.email-section-title {
+    padding: 3cqw 0 0 3.83cqw;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-size: 3.55cqw;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #e3e3e3;
+}
+
+/* Sizes are in cqw (percent of the banner's width) so the text scales with the banner. */
+.email-hero {
+    container-type: inline-size;
+    aspect-ratio: 365 / 138;
+    padding: 1.8cqw 8cqw 0 0;
+    background-image: url('../img/email-hero.jpg');
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.email-hero-title {
+    max-width: 100%;
+    font-size: 22px;
+    font-size: 7.1cqw;
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.email-hero-order {
+    margin-top: 5.75cqw;
+    font-size: 16px;
+    font-size: 4.9cqw;
+    line-height: 1.2;
+}
+
+.order-row {
+    display: flex;
+    align-items: center;
+    margin-top: 5.66cqw;
+    padding: 0 4.64cqw 4.78cqw 5.19cqw;
+    border-bottom: 1px solid #bebebe;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.order-icon {
+    flex-shrink: 0;
+    width: 5.74cqw;
+    height: 5.74cqw;
+    fill: none;
+    stroke: #345975;
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.order-icon .order-icon-dots {
+    stroke-width: 1.6;
+    stroke-dasharray: 0.1 2.6;
+}
+
+.order-count {
+    flex: 1;
+    min-width: 0;
+    margin-left: 3.55cqw;
+    font-size: 13px;
+    font-size: 3.55cqw;
+    color: #e3e3e3;
+}
+
+.order-view-btn {
+    flex-shrink: 0;
+    width: 33.9cqw;
+    height: 7.38cqw;
+    border: none;
+    border-radius: 2px;
+    background: #0469d5;
+    color: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10px;
+    font-size: 2.73cqw;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.ticket {
+    padding: 2.24cqw 4.37cqw 0;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.ticket-divider + .ticket {
+    padding-top: 3.06cqw;
+}
+
+.ticket-title {
+    font-size: 13px;
+    font-size: 3.55cqw;
+    font-weight: 400;
+    line-height: 1.2;
+    color: #e3e3e3;
+}
+
+.ticket-seats {
+    display: grid;
+    grid-template-columns: 44cqw 38.5cqw 1fr;
+    margin-top: 3.33cqw;
+    padding: 2.95cqw 0 3.63cqw;
+    border-top: 1px solid #3c4043;
+    border-bottom: 1px solid #3c4043;
+}
+
+.ticket-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding-left: 0.82cqw;
+}
+
+.ticket-col + .ticket-col {
+    padding-left: 1.5cqw;
+    border-left: 1px solid #bebebe;
+}
+
+.ticket-label {
+    font-size: 11px;
+    font-size: 3cqw;
+    font-weight: 700;
+    line-height: 1.2;
+    text-transform: uppercase;
+    color: #208dad;
+}
+
+.ticket-value {
+    font-size: 12px;
+    font-size: 3.28cqw;
+    line-height: 1;
+    color: #e3e3e3;
+}
+
+.ticket-divider {
+    height: 5.46cqw;
+    margin: 5.46cqw 4.37cqw 0;
+    border-top: 1px dashed #bebebe;
+    border-bottom: 1px dashed #bebebe;
+}
+
+/* Same width as the box above, so the two boxes line up. */
+.email-footer {
+    container-type: inline-size;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.email-entry-notice {
+    margin: 0;
+    padding: 7.9cqw 2cqw 0;
+    font-size: 11px;
+    font-size: 3.05cqw;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    text-transform: uppercase;
+    color: #e3e3e3;
+}
+
+.payment-summary {
+    margin-top: 7.6cqw;
+    padding: 4.1cqw 4.37cqw 2.6cqw 4.64cqw;
+    border: 1px solid #bebebe;
+}
+
+.payment-title {
+    margin: 0;
+    font-size: 14px;
+    font-size: 3.83cqw;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #e3e3e3;
+}
+
+.payment-line,
+.payment-detail,
+.payment-each {
+    margin: 0;
+    font-size: 10px;
+    font-size: 2.73cqw;
+    line-height: 1.1;
+    color: #e3e3e3;
+}
+
+.payment-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 3cqw;
+    margin-top: 4.3cqw;
+}
+
+.payment-each {
+    margin-top: 2.9cqw;
+    color: #9aa0a6;
+}
+
+.body {
+    margin: 16px 15px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #cecfd1;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}

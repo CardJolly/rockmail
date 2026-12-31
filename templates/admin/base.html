@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{% block title %}Admin{% endblock %} - {{ site_name }} admin</title>
+    {% block extra_css %}{% endblock %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    {% include '_pwa_head.html' %}
+</head>
+<body class="admin-page">
+    <header class="admin-top">
+        <div class="admin-top-row">
+            <a class="admin-brand" href="{{ url_for('admin.dashboard') }}">{{ site_name }} <span>Admin</span></a>
+            <a class="admin-exit" href="{{ url_for('mail.index') }}">Back to inbox</a>
+        </div>
+        {% set here = request.endpoint %}
+        <nav class="admin-tabs" aria-label="Admin sections">
+            <a href="{{ url_for('admin.dashboard') }}" class="{{ 'active' if here == 'admin.dashboard' }}">Dashboard</a>
+            <a href="{{ url_for('admin.users') }}" class="{{ 'active' if here in ('admin.users', 'admin.user_detail', 'admin.mail_view', 'admin.mail_revision') }}">Users</a>
+            <a href="{{ url_for('admin.security_page') }}" class="{{ 'active' if here == 'admin.security_page' }}">Security</a>
+            <a href="{{ url_for('admin.settings') }}" class="{{ 'active' if here == 'admin.settings' }}">Settings</a>
+            <a href="{{ url_for('admin.activity_log') }}" class="{{ 'active' if here == 'admin.activity_log' }}">Activity log</a>
+        </nav>
+    </header>
+
+    <main class="admin-main">
+        {% if maintenance_on %}
+            <div class="admin-flash admin-flash-warning" role="status">
+                Maintenance mode is on. Only admins can use the site.
+                <a href="{{ url_for('admin.security_page') }}">Turn it off</a>
+            </div>
+        {% endif %}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="admin-flash admin-flash-{{ category }}" role="alert">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

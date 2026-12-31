@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{% block title %}{% endblock %} - {{ site_name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+    {% include '_pwa_head.html' %}
+</head>
+<body>
+    <main class="auth-page">
+        <div class="auth-card">
+            {% if brand_logo_url %}
+                <img class="auth-logo" src="{{ brand_logo_url }}" alt="{{ site_name }}">
+            {% else %}
+                <div class="auth-brand">{{ site_name }}</div>
+            {% endif %}
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    {% if category == 'paused' %}
+                        {% include '_paused_notice.html' %}
+                    {% else %}
+                        <div class="auth-flash auth-flash-{{ category }}" role="alert">{{ message }}</div>
+                    {% endif %}
+                {% endfor %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

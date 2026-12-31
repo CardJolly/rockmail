@@ -1,0 +1,46 @@
+{% extends 'admin/base.html' %}
+{% block title %}{{ real_mail.subject }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/mail_detail.css') }}">{% endblock %}
+{% block content %}
+{% set kinds = {'edit': 'Edited (inbox)', 'content': 'Email content edited', 'deleted': 'Deleted', 'restored': 'Restored (Undo)'} %}
+<a class="back-link" href="{{ url_for('admin.user_detail', user_id=owner.id) }}">&larr; {{ owner.username }}'s mails</a>
+
+<div class="admin-card mail-meta">
+    {% if revision %}
+        <p class="version-note">Showing the mail <strong>before</strong> this change: {{ kinds.get(revision.kind, revision.kind) }}, {{ revision.created_at | admin_time }}.
+            <a href="{{ url_for('admin.mail_view', mail_id=real_mail.id) }}">See current version</a></p>
+    {% else %}
+        <p class="version-note">Current version{% if real_mail.deleted_at %}, <strong class="danger">deleted {{ real_mail.deleted_at | admin_time }}</strong> (the owner no longer sees it){% endif %}.</p>
+    {% endif %}
+    <p class="muted small">Owner: <a href="{{ url_for('admin.user_detail', user_id=owner.id) }}">{{ owner.username }}</a> &middot; Created {{ real_mail.created_at | admin_time }} &middot; Edited {{ edit_count }} time{{ '' if edit_count == 1 else 's' }}</p>
+</div>
+
+<div class="admin-mail-preview">
+    <section class="mail-heading">
+        <h1 class="mail-subject">{{ mail.subject }} <span class="mail-label">Inbox</span></h1>
+    </section>
+    {% include '_mail_card.html' %}
+    {% if not mail.show_description %}
+        <p class="muted small preview-note">Description (hidden on the mail page): {{ mail.description }}</p>
+    {% endif %}
+</div>
+
+<section class="admin-card">
+    <h2>History</h2>
+    <ul class="row-list">
+        {% for r in revisions %}
+        <li><a class="row-link{% if revision and revision.id == r.id %} is-current{% endif %}" href="{{ url_for('admin.mail_revision', mail_id=real_mail.id, revision_id=r.id) }}">
+            <span class="row-main"><strong>{{ kinds.get(r.kind, r.kind) }}</strong><span class="muted small">View the mail as it was just before</span></span>
+            <span class="muted small">{{ r.created_at | admin_time }}</span>
+        </a></li>
+        {% else %}
+        <li class="empty">Never edited or deleted.</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+    document.querySelectorAll('[data-noop]').forEach(link => link.addEventListener('click', e => e.preventDefault()));
+</script>
+{% endblock %}

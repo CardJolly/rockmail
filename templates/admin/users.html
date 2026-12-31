@@ -1,0 +1,42 @@
+{% extends 'admin/base.html' %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<h1 class="admin-title">Users <span class="muted">({{ total }})</span></h1>
+<form class="admin-search" method="get" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search username or email" maxlength="100" aria-label="Search users">
+    <button type="submit">Search</button>
+    {% if q %}<a href="{{ url_for('admin.users') }}">Clear</a>{% endif %}
+</form>
+
+<ul class="row-list admin-card">
+    {% for u, mail_count in rows %}
+    <li><a class="row-link" href="{{ url_for('admin.user_detail', user_id=u.id) }}">
+        <span class="row-main">
+            <strong>{{ u.username }}</strong>
+            <span class="muted">{{ u.email }}</span>
+            <span class="badges">
+                {% if u.is_admin %}<span class="badge badge-admin">Admin</span>{% endif %}
+                {% if u.banned_at %}<span class="badge badge-banned">Banned</span>{% endif %}
+                {% if u.email_verified_at %}<span class="badge">Verified</span>{% endif %}
+                {% set left = days_left(u) %}
+                {% if left and not u.is_admin %}<span class="badge badge-access">Access: {{ left }} day{{ '' if left == 1 else 's' }} left</span>{% endif %}
+            </span>
+        </span>
+        <span class="row-side">
+            <span>{{ mail_count }} mail{{ '' if mail_count == 1 else 's' }}</span>
+            <span class="muted small">Joined {{ u.created_at | admin_time }}</span>
+        </span>
+    </a></li>
+    {% else %}
+    <li class="empty">No users found.</li>
+    {% endfor %}
+</ul>
+
+{% if pages > 1 %}
+<nav class="pager">
+    {% if page > 1 %}<a href="{{ url_for('admin.users', q=q or None, page=page - 1) }}">Previous</a>{% endif %}
+    <span>Page {{ page }} of {{ pages }}</span>
+    {% if page < pages %}<a href="{{ url_for('admin.users', q=q or None, page=page + 1) }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

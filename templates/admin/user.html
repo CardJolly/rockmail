@@ -1,0 +1,134 @@
+{% extends 'admin/base.html' %}
+{% block title %}{{ user.username }}{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('admin.users') }}">&larr; All users</a>
+<h1 class="admin-title">{{ user.username }}
+    {% if user.is_admin %}<span class="badge badge-admin">{{ 'Main admin' if is_main_admin else 'Admin' }}</span>{% endif %}
+    {% if user.banned_at %}<span class="badge badge-banned">Banned</span>{% endif %}
+</h1>
+
+<section class="admin-card details">
+    <dl>
+        <dt>Email</dt><dd>{{ user.email }}</dd>
+        <dt>Joined</dt><dd>{{ user.created_at | admin_time }}</dd>
+        <dt>Email verified</dt><dd>{{ user.email_verified_at | admin_time if user.email_verified_at else 'No' }}</dd>
+        {% if locked_minutes %}
+        <dt>Sign-in</dt><dd class="danger">Locked after too many wrong passwords ({{ locked_minutes }} min left)</dd>
+        {% endif %}
+        {% if user.banned_at %}
+        <dt>Banned</dt><dd>{{ user.banned_at | admin_time }}</dd>
+        <dt>Ban reason</dt><dd>{{ user.ban_reason or 'None given' }}</dd>
+        {% endif %}
+    </dl>
+</section>
+
+<section class="admin-card">
+    <h2>Actions</h2>
+    {% if protected %}
+        <p class="muted">{{ "This is the main admin account (ADMIN_EMAIL). It can't be banned or demoted." if is_main_admin else "This is your account. Another admin has to ban or demote it." }}</p>
+    {% endif %}
+    <div class="action-row">
+        {% if user.banned_at %}
+            <form method="post" action="{{ url_for('admin.unban_user', user_id=user.id) }}">
+                {{ action_form.hidden_tag() }}<button type="submit" class="btn">Unban</button>
+            </form>
+        {% endif %}
+
+        {% if not user.is_admin and not user.banned_at %}
+            <form method="post" action="{{ url_for('admin.make_admin', user_id=user.id) }}" data-confirm="Make {{ user.username }} an admin? They will be able to see every user and mail.">
+                {{ action_form.hidden_tag() }}<button type="submit" class="btn">Make admin</button>
+            </form>
+        {% elif user.is_admin and not protected %}
+            <form method="post" action="{{ url_for('admin.remove_admin', user_id=user.id) }}" data-confirm="Remove admin from {{ user.username }}?">
+                {{ action_form.hidden_tag() }}<button type="submit" class="btn">Remove admin</button>
+            </form>
+        {% endif %}
+
+        {% if locked_minutes %}
+            <form method="post" action="{{ url_for('admin.unlock_user', user_id=user.id) }}">
+                {{ action_form.hidden_tag() }}<button type="submit" class="btn">Unlock sign-in</button>
+            </form>
+        {% endif %}
+
+        {% if user.id != current_user.id %}
+            <form method="post" action="{{ url_for('admin.sign_out_user', user_id=user.id) }}" data-confirm="Sign {{ user.username }} out on every device?">
+                {{ action_form.hidden_tag() }}<button type="submit" class="btn">Sign out everywhere</button>
+            </form>
+        {% endif %}
+    </div>
+
+    {% if not user.banned_at and not protected %}
+    <form method="post" action="{{ url_for('admin.ban_user', user_id=user.id) }}" class="ban-form" data-confirm="Ban {{ user.username }}? They will be signed out and can't sign in.">
+        {{ ban_form.hidden_tag() }}
+        {{ ban_form.reason(placeholder='Reason (optional, only admins see it)', maxlength=200, **{'aria-label': 'Ban reason'}) }}
+        <button type="submit" class="btn btn-danger">Ban</button>
+    </form>
+    {% endif %}
+</section>
+
+<section class="admin-card">
+    <h2>Sign-in access</h2>
+    {% if user.is_admin %}
+        <p class="muted">Admins can always sign in, even while sign-in is paused.</p>
+    {% else %}
+        <p class="access-status">
+            {% if days_left %}
+                <strong>Access until {{ user.access_until | admin_time }}</strong>
+                <span class="badge badge-access">{{ days_left }} day{{ '' if days_left == 1 else 's' }} left</span>
+            {% elif user.access_until %}
+                <span class="muted">Pass expired {{ user.access_until | admin_time }}.</span>
+            {% else %}
+                <span class="muted">No access pass.</span>
+            {% endif %}
+        </p>
+        <p class="muted small">
+            {% if login_paused %}Sign-in is paused right now, so {{ 'they can sign in only while the pass lasts' if days_left else "they can't sign in" }}.
+            {% else %}Sign-in isn't paused, so everyone can sign in. A pass only matters while sign-in is paused.{% endif %}
+        </p>
+        <div class="action-row access-row">
+            <form method="post" action="{{ url_for('admin.give_access', user_id=user.id) }}" class="access-form">
+                {{ access_form.hidden_tag() }}
+                {{ access_form.days(**{'aria-label': 'Pass length'}) }}
+                <button type="submit" class="btn btn-primary">{{ 'Change access' if days_left else 'Give access' }}</button>
+            </form>
+            {% if days_left %}
+            <form method="post" action="{{ url_for('admin.revoke_access', user_id=user.id) }}" data-confirm="Revoke {{ user.username }}'s access pass now?">
+                {{ action_form.hidden_tag() }}<button type="submit" class="btn">Revoke</button>
+            </form>
+            {% endif %}
+        </div>
+        {% if days_left %}<p class="muted small">Changing the length starts the pass fresh from today.</p>{% endif %}
+    {% endif %}
+</section>
+
+<section class="admin-card">
+    <h2>Mails <span class="muted">({{ mails | length }})</span></h2>
+    <ul class="row-list">
+        {% for m in mails %}
+        <li><a class="row-link{% if m.deleted_at %} is-deleted{% endif %}" href="{{ url_for('admin.mail_view', mail_id=m.id) }}">
+            <span class="row-main">
+                <strong>{{ m.sender_name }}</strong>
+                <span>{{ m.subject }}</span>
+                <span class="badges">
+                    {% if m.deleted_at %}<span class="badge badge-banned">Deleted {{ m.deleted_at | admin_time }}</span>{% endif %}
+                    {% if edit_counts.get(m.id) %}<span class="badge badge-edited">Edited &times;{{ edit_counts[m.id] }}</span>{% endif %}
+                    {% if m.email_content %}<span class="badge">Email content</span>{% endif %}
+                </span>
+            </span>
+            <span class="muted small">{{ m.sent_at | admin_time }}</span>
+        </a></li>
+        {% else %}
+        <li class="empty">No mails.</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+    document.querySelectorAll('form[data-confirm]').forEach(function(form) {
+        form.addEventListener('submit', function(e) {
+            if (!confirm(form.dataset.confirm)) e.preventDefault();
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,131 @@
+{# The mail as its owner sees it. Needs: mail, content (or none), owner_name. #}
+    <article class="mail-card">
+        <header class="mail-card-header">
+            {% if mail.avatar_url %}
+                <img class="card-avatar" src="{{ mail.avatar_url }}" alt="">
+            {% else %}
+                <div class="card-avatar" style="background: {{ mail.sender_name | avatar_color }};">{{ mail.sender_name | initial }}</div>
+            {% endif %}
+
+            <div class="card-meta">
+                <div class="card-name-row">
+                    <div class="card-sender">{{ mail.sender_name }}</div>
+                    <time class="card-time" datetime="{{ mail.sent_at | iso_utc }}">{{ mail.sent_at | mail_when }}</time>
+                </div>
+                <button type="button" class="card-to-me">
+                    to me
+                    <svg viewBox="0 0 10 6" aria-hidden="true"><polyline points="1,1 5,5 9,1"/></svg>
+                </button>
+            </div>
+
+            <button type="button" class="card-unsubscribe">Unsubscribe</button>
+            <button type="button" class="card-more" aria-label="More options">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="5" cy="12" r="1.75"/>
+                    <circle cx="12" cy="12" r="1.75"/>
+                    <circle cx="19" cy="12" r="1.75"/>
+                </svg>
+            </button>
+        </header>
+
+        {% if mail.show_description or content %}
+        <div class="mail-card-body">
+            {% if mail.show_description %}
+                <p class="body">{{ mail.description }}</p>
+            {% endif %}
+            {# The email template only shows once its content has been added in the Edit email sheet. #}
+            {% if content %}
+            <div class="email-stripe"></div>
+            <p class="email-webline">To view the email as a web, <a href="#" class="email-weblink" data-noop>go here.</a></p>
+            {% if brand_logo_url %}
+                <img class="email-logo" src="{{ brand_logo_url }}" alt="{{ site_name }}">
+            {% else %}
+                <img class="email-logo" src="{{ url_for('static', filename='img/email-logo.png') }}" alt="Rocketstrade">
+            {% endif %}
+            <div class="email-content">
+                <div class="email-hero">
+                    <h2 class="email-hero-title">{{ owner_name }}, You're In!</h2>
+                    <p class="email-hero-order">Order #{{ content.order_number }}</p>
+                </div>
+
+                <div class="event-row{% if not content.event_photo_url %} event-row-no-photo{% endif %}">
+                    {% if content.event_photo_url %}
+                        <img class="event-photo" src="{{ content.event_photo_url }}" alt="{{ content.event_title }}">
+                    {% endif %}
+                    <div class="event-info">
+                        <h3 class="event-title">{{ content.event_title }}</h3>
+                        <div class="event-detail event-venue">
+                            <svg viewBox="0 0 14 15" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M7 .5a6 6 0 0 1 6 6c0 4-4 6.4-6 8.4-2-2-6-4.4-6-8.4a6 6 0 0 1 6-6Zm0 3a3 3 0 1 0 0 6 3 3 0 1 0 0-6Z"/>
+                            </svg>
+                            <span class="event-venue-text">{{ content.event_venue }}</span>
+                        </div>
+                        <div class="event-detail event-date">
+                            <svg viewBox="0 0 15 18" aria-hidden="true">
+                                <rect x="2.6" y="0" width="1.7" height="3" rx="0.5"/>
+                                <rect x="10.7" y="0" width="1.7" height="3" rx="0.5"/>
+                                <rect x="0.6" y="1.5" width="13.8" height="5" rx="1"/>
+                                <rect class="cal-outline" x="1.3" y="2.2" width="12.4" height="14.6" rx="1.2"/>
+                                <rect x="0.6" y="15.4" width="13.8" height="1.8" rx="0.6"/>
+                            </svg>
+                            <span>{{ content.event_date_text }}<br>{{ content.event_time_text }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="email-section-title">Your Order</h3>
+
+                {% set tickets = content.tickets %}
+                <div class="order-row">
+                    <svg class="order-icon" viewBox="2 2 21 21" aria-hidden="true">
+                        <path d="M7.6 3.5H2.9V20"/>
+                        <path d="M5.6 12.6 8 2.9l5.4 2.4"/>
+                        <polygon points="14.5,4.3 22.4,10.7 11,21.8 4.4,15.3"/>
+                        <path d="M12.4 8.6 19.9 13.3"/>
+                        <path class="order-icon-dots" d="M9.2 14.4 12.8 17.3"/>
+                    </svg>
+                    <span class="order-count"><strong>{{ content.count }}x</strong> {{ content.ticket_label }}</span>
+                    <button type="button" class="order-view-btn">View Tickets</button>
+                </div>
+
+                {% for ticket in tickets %}
+                    {% if not loop.first %}
+                        <div class="ticket-divider"></div>
+                    {% endif %}
+                    <div class="ticket">
+                        <h4 class="ticket-title">{{ ticket.title }}</h4>
+                        <div class="ticket-seats">
+                            <div class="ticket-col">
+                                <span class="ticket-label">Section</span>
+                                <span class="ticket-value">{{ ticket.section }}</span>
+                            </div>
+                            <div class="ticket-col">
+                                <span class="ticket-label">Row</span>
+                                <span class="ticket-value">{{ ticket.row }}</span>
+                            </div>
+                            <div class="ticket-col">
+                                <span class="ticket-label">Seat</span>
+                                <span class="ticket-value">{{ ticket.seat }}</span>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="email-footer">
+                <p class="email-entry-notice">This email cannot be used for entry</p>
+
+                <div class="payment-summary">
+                    <h3 class="payment-title">Payment Summary</h3>
+                    <div class="payment-line">
+                        <span>x{{ content.count }} TICKETS</span>
+                        <span>{{ content.unit_price_text }}</span>
+                    </div>
+                    <p class="payment-detail">{{ content.seating }}</p>
+                    <p class="payment-each">{{ content.total_text }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </article>

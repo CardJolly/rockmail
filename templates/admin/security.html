@@ -1,0 +1,232 @@
+{% extends 'admin/base.html' %}
+{% block title %}Security{% endblock %}
+{% block content %}
+{% set kinds = {'wrong_password': 'Wrong password', 'unknown_account': 'No such account', 'locked': 'Tried while locked'} %}
+<h1 class="admin-title">Security</h1>
+
+<form method="post" action="{{ url_for('admin.security_switches') }}" class="admin-card admin-form" novalidate>
+    {{ switches_form.hidden_tag() }}
+    <h2>Switches</h2>
+
+    <label class="switch-row">
+        <span>
+            <span class="switch-title">Maintenance mode</span>
+            <span class="muted small">Everyone except admins sees a "We'll be back soon" page. The sign-in page stays open for admins.</span>
+        </span>
+        <span class="switch">{{ switches_form.maintenance_on() }}<span class="switch-track" aria-hidden="true"></span></span>
+    </label>
+    <label class="field">
+        <span class="field-label">{{ switches_form.maintenance_message.label.text }}</span>
+        {{ switches_form.maintenance_message(rows=3, maxlength=300, placeholder=site_name ~ ' is down for maintenance. Please check back in a little while.') }}
+        {% for e in switches_form.maintenance_message.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+    </label>
+
+    <label class="switch-row">
+        <span>
+            <span class="switch-title">Pause sign-in</span>
+            <span class="muted small">Only admins and users with an active access pass can sign in. Everyone else is signed out and sees your contact message below. Active passes: {{ pass_holders | length }}.</span>
+        </span>
+        <span class="switch">{{ switches_form.login_paused() }}<span class="switch-track" aria-hidden="true"></span></span>
+    </label>
+
+    <label class="switch-row">
+        <span>
+            <span class="switch-title">Pause new sign-ups</span>
+            <span class="muted small">Register and email-code pages show "Sign-ups are paused".</span>
+        </span>
+        <span class="switch">{{ switches_form.registration_paused() }}<span class="switch-track" aria-hidden="true"></span></span>
+    </label>
+
+    <label class="switch-row">
+        <span>
+            <span class="switch-title">Pause password resets</span>
+            <span class="muted small">Forgot password pages show "Password resets are paused".</span>
+        </span>
+        <span class="switch">{{ switches_form.resets_paused() }}<span class="switch-track" aria-hidden="true"></span></span>
+    </label>
+
+    <button type="submit" class="btn btn-primary">Save switches</button>
+</form>
+
+<section class="admin-card">
+    <h2>When sign-in is paused</h2>
+    <form method="post" action="{{ url_for('admin.security_contact') }}" class="admin-form contact-form" novalidate>
+        {{ contact_form.hidden_tag() }}
+        <div class="contact-grid">
+            <label class="field">
+                <span class="field-label">{{ contact_form.contact_name.label.text }}</span>
+                {{ contact_form.contact_name(maxlength=40, placeholder='izzy', id='contactName') }}
+                {% for e in contact_form.contact_name.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+            </label>
+            <label class="field">
+                <span class="field-label">{{ contact_form.contact_app.label.text }}</span>
+                {{ contact_form.contact_app(maxlength=40, placeholder='Telegram', id='contactApp') }}
+                {% for e in contact_form.contact_app.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+            </label>
+        </div>
+        <label class="field">
+            <span class="field-label">{{ contact_form.contact_link.label.text }}</span>
+            {{ contact_form.contact_link(maxlength=200, placeholder='https://t.me/izzy', id='contactLink') }}
+            {% for e in contact_form.contact_link.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+        </label>
+        <div class="field">
+            <span class="field-label">People without access will see</span>
+            <p class="pause-preview" id="pausePreview"></p>
+        </div>
+        <button type="submit" class="btn btn-primary">Save contact</button>
+    </form>
+
+    <h2 class="sub-head">Pass lengths</h2>
+    <p class="muted small">The lengths you can pick when giving someone access.</p>
+    <div class="chips">
+        {% for d in pass_days %}
+        <form method="post" action="{{ url_for('admin.pass_days_remove') }}" class="chip">
+            {{ action_form.hidden_tag() }}<input type="hidden" name="days" value="{{ d }}">
+            <span>{{ d }} day{{ '' if d == 1 else 's' }}</span>
+            {% if pass_days | length > 1 %}<button type="submit" aria-label="Remove {{ d }} days">&times;</button>{% endif %}
+        </form>
+        {% endfor %}
+    </div>
+    <form method="post" action="{{ url_for('admin.pass_days_add') }}" class="days-form" novalidate>
+        {{ days_form.hidden_tag() }}
+        {{ days_form.days(type='number', min=1, max=365, placeholder='e.g. 7', **{'aria-label': 'Days'}) }}
+        <button type="submit" class="btn">+ Add</button>
+    </form>
+    {% for e in days_form.days.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+
+    <h2 class="sub-head">Active passes</h2>
+    <ul class="row-list">
+        {% for u in pass_holders %}
+        <li><a class="row-link" href="{{ url_for('admin.user_detail', user_id=u.id) }}">
+            <span class="row-main"><strong>{{ u.username }}</strong><span class="muted small">{{ u.email }}</span></span>
+            <span class="muted small">until {{ u.access_until | admin_time }}</span>
+        </a></li>
+        {% else %}
+        <li class="empty">Nobody has an access pass. Give one from a user's page.</li>
+        {% endfor %}
+    </ul>
+</section>
+
+<section class="admin-card">
+    <h2>Block an IP address</h2>
+    <form method="post" action="{{ url_for('admin.security_block') }}" class="block-form" novalidate id="blockForm">
+        {{ block_form.hidden_tag() }}
+        <label class="field">
+            <span class="field-label">{{ block_form.ip.label.text }}</span>
+            {{ block_form.ip(maxlength=45, placeholder='203.0.113.7', autocomplete='off', id='blockIp') }}
+            {% for e in block_form.ip.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+        </label>
+        <label class="field">
+            <span class="field-label">{{ block_form.duration.label.text }}</span>
+            {{ block_form.duration() }}
+        </label>
+        <label class="field block-reason">
+            <span class="field-label">{{ block_form.reason.label.text }}</span>
+            {{ block_form.reason(maxlength=200, placeholder='Brute-forcing sign-in') }}
+            {% for e in block_form.reason.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+        </label>
+        <button type="submit" class="btn btn-danger">Block</button>
+    </form>
+    <p class="muted small">Your IP address is {{ my_ip }}; it can't be blocked so you don't lock yourself out.</p>
+
+    <h2 class="sub-head">Blocked now</h2>
+    <ul class="row-list">
+        {% for b in blocks %}
+        <li class="row-item">
+            <span class="row-main">
+                <strong>{{ b.ip }}</strong>
+                <span class="muted small">{{ 'Until ' ~ (b.expires_at | admin_time) if b.expires_at else 'Until unblocked' }}{% if b.reason %} &middot; {{ b.reason }}{% endif %}</span>
+            </span>
+            <form method="post" action="{{ url_for('admin.security_unblock') }}">
+                {{ action_form.hidden_tag() }}<input type="hidden" name="ip" value="{{ b.ip }}">
+                <button type="submit" class="btn">Unblock</button>
+            </form>
+        </li>
+        {% else %}
+        <li class="empty">No IP addresses blocked.</li>
+        {% endfor %}
+    </ul>
+</section>
+
+<section class="admin-card">
+    <h2>Most failed sign-ins, last 24 hours <span class="muted">({{ failed_24h }})</span></h2>
+    <ul class="row-list">
+        {% for ip, count, last in top_ips %}
+        <li class="row-item">
+            <span class="row-main">
+                <strong>{{ ip }}</strong>
+                <span class="muted small">{{ count }} failed &middot; last {{ last | admin_time }}</span>
+            </span>
+            {% if ip in blocked_ips %}
+                <span class="badge badge-banned">Blocked</span>
+            {% elif ip != my_ip %}
+                <button type="button" class="btn" data-block-ip="{{ ip }}">Block…</button>
+            {% else %}
+                <span class="badge">You</span>
+            {% endif %}
+        </li>
+        {% else %}
+        <li class="empty">No failed sign-ins in the last 24 hours.</li>
+        {% endfor %}
+    </ul>
+</section>
+
+<section class="admin-card">
+    <h2>Recent failed sign-ins</h2>
+    <ul class="row-list">
+        {% for e in events %}
+        <li class="row-item">
+            <span class="row-main">
+                <strong>{{ e.identifier or '(empty)' }}</strong>
+                <span class="muted small">{{ kinds.get(e.kind, e.kind) }} &middot; {{ e.ip }}</span>
+            </span>
+            <span class="muted small">{{ e.created_at | admin_time }}</span>
+        </li>
+        {% else %}
+        <li class="empty">None yet.</li>
+        {% endfor %}
+    </ul>
+    <p class="muted small">Kept for 30 days.</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+    // Live preview of the paused message.
+    (function() {
+        const name = document.getElementById('contactName');
+        const app = document.getElementById('contactApp');
+        const link = document.getElementById('contactLink');
+        const out = document.getElementById('pausePreview');
+        function render() {
+            out.textContent = "You can't sign in right now.";
+            const n = name.value.trim();
+            if (!n) return;
+            out.append(' Contact ');
+            if (/^https?:\/\/\S+$/.test(link.value.trim())) {
+                const a = document.createElement('a');
+                a.href = link.value.trim();
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.textContent = n;
+                out.append(a);
+            } else {
+                out.append(n);
+            }
+            const a = app.value.trim();
+            out.append((a ? ' on ' + a : '') + '.');
+        }
+        [name, app, link].forEach(el => el.addEventListener('input', render));
+        render();
+    })();
+
+    // "Block…" fills in the block form with that address.
+    document.querySelectorAll('[data-block-ip]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            const input = document.getElementById('blockIp');
+            input.value = btn.dataset.blockIp;
+            document.getElementById('blockForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            input.focus();
+        });
+    });
+</script>
+{% endblock %}

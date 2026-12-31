@@ -1,0 +1,9 @@
+{% macro field(f, extra_class='') %}
+<div class="auth-field{% if f.errors %} has-error{% endif %}">
+    {{ f.label(class='auth-label') }}
+    {{ f(class=('auth-input ' ~ extra_class)|trim, **kwargs) }}
+    {% for error in f.errors %}
+        <p class="auth-error">{{ error }}</p>
+    {% endfor %}
+</div>
+{% endmacro %}

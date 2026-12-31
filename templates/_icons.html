@@ -1,0 +1,53 @@
+{% macro back() %}
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <polyline points="16.4,3.9 7.2,12 16.4,20.1"/>
+</svg>
+{% endmacro %}
+
+{% macro archive() %}
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="4.2" y="4.1" width="15.6" height="15.8" rx="2.3"/>
+    <line x1="4.2" y1="8.2" x2="19.8" y2="8.2"/>
+    <line x1="12" y1="10.6" x2="12" y2="14"/>
+    <path class="icon-fill" d="M8.8 13.2h6.4L12 16.8Z"/>
+</svg>
+{% endmacro %}
+
+{% macro trash() %}
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <rect class="icon-fill" x="9.5" y="3.1" width="5" height="2.2" rx="0.4"/>
+    <rect class="icon-fill" x="4.2" y="5.3" width="15.6" height="2.3" rx="0.4"/>
+    <path d="M6.3 8.4V18.1a2 2 0 0 0 2 2h7.4a2 2 0 0 0 2-2V8.4"/>
+    <rect class="icon-fill" x="9.2" y="10.3" width="2.1" height="7.8"/>
+    <rect class="icon-fill" x="12.7" y="10.3" width="2.1" height="7.8"/>
+</svg>
+{% endmacro %}
+
+{% macro mark_unread(extra_class='') %}
+<svg class="icon {{ extra_class }}" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M15 5.8H5.6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h13.2a2 2 0 0 0 2-2V10.6"/>
+    <polyline points="4.2,7.4 12,12.4 16.2,9.8"/>
+    <circle class="icon-fill" cx="19.6" cy="5" r="3"/>
+</svg>
+{% endmacro %}
+
+{% macro mark_read(extra_class='') %}
+<svg class="icon {{ extra_class }}" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3.6 9.6v8.9a2 2 0 0 0 2 2h12.8a2 2 0 0 0 2-2V9.6L12 4.2Z"/>
+    <polyline points="4,10 12,15 20,10"/>
+</svg>
+{% endmacro %}
+
+{% macro more() %}
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <circle class="icon-fill" cx="6" cy="12" r="2"/>
+    <circle class="icon-fill" cx="12" cy="12" r="2"/>
+    <circle class="icon-fill" cx="18" cy="12" r="2"/>
+</svg>
+{% endmacro %}
+
+{% macro checkmark() %}
+<svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true">
+    <polyline points="5.2,12.4 9.8,17 18.8,8"/>
+</svg>
+{% endmacro %}
