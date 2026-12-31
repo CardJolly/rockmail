@@ -315,10 +315,10 @@ def mail_revision(mail_id, revision_id):
 
 # ---------------------------------------------------------------- Settings
 
-def _upload_logo(file_storage):
+def _upload_logo(file_storage, folder='rockmail/brand'):
     result = cloudinary.uploader.upload(
         file_storage.stream,
-        folder='rockmail/brand',
+        folder=folder,
         resource_type='image',
         transformation=[{'width': 480, 'crop': 'limit'}],
     )
@@ -345,7 +345,7 @@ def _image_size(file_storage):
 def _render_settings(form, status=200):
     current = site_settings.get_settings()
     return render_template('admin/settings.html', form=form, logo_url=current['logo_url'],
-                           min_icon=MIN_APP_ICON_PX), status
+                           auth_logo_url=current['auth_logo_url'], min_icon=MIN_APP_ICON_PX), status
 
 
 @bp.route('/settings', methods=['GET', 'POST'])
@@ -356,20 +356,22 @@ def settings():
     if not form.validate_on_submit():
         return _render_settings(form, 400 if request.method == 'POST' else 200)
 
-    logo, icon = form.logo.data, form.app_icon.data
-    logo = logo if logo and logo.filename else None
-    icon = icon if icon and icon.filename else None
+    def picked(field):
+        return field.data if field.data and field.data.filename else None
 
-    # Check both pictures before uploading anything, so a bad one saves nothing.
-    if logo and not _check_image(logo):
-        form.logo.errors.append('That file is not a valid JPEG, PNG or WebP picture.')
+    logo, auth_logo, icon = picked(form.logo), picked(form.auth_logo), picked(form.app_icon)
+
+    # Check every picture before uploading anything, so a bad one saves nothing.
+    for field, file in ((form.logo, logo), (form.auth_logo, auth_logo)):
+        if file and not _check_image(file):
+            field.errors.append('That file is not a valid JPEG, PNG or WebP picture.')
     if icon:
         if not _check_image(icon):
             form.app_icon.errors.append('That file is not a valid JPEG, PNG or WebP picture.')
         elif min(_image_size(icon)) < MIN_APP_ICON_PX:
             form.app_icon.errors.append(
                 f'The app icon must be at least {MIN_APP_ICON_PX}x{MIN_APP_ICON_PX} pixels (512x512 looks best).')
-    if form.logo.errors or form.app_icon.errors:
+    if form.logo.errors or form.auth_logo.errors or form.app_icon.errors:
         return _render_settings(form, 400)
 
     changes = {'site_name': form.site_name.data}
@@ -378,6 +380,9 @@ def settings():
         if logo:
             uploading = form.logo
             changes['logo_url'], changes['logo_public_id'] = _upload_logo(logo)
+        if auth_logo:
+            uploading = form.auth_logo
+            changes['auth_logo_url'], changes['auth_logo_public_id'] = _upload_logo(auth_logo, 'rockmail/brand-signin')
         if icon:
             uploading = form.app_icon
             changes['app_icon_public_id'] = _upload_app_icon(icon)
@@ -387,6 +392,8 @@ def settings():
         return _render_settings(form, 502)
     if not logo and form.remove_logo.data:
         changes['logo_url'] = changes['logo_public_id'] = None
+    if not auth_logo and form.remove_auth_logo.data:
+        changes['auth_logo_url'] = changes['auth_logo_public_id'] = None
     if not icon and form.remove_app_icon.data:
         changes['app_icon_public_id'] = None
 
@@ -394,7 +401,9 @@ def settings():
     if changes['site_name'] != current['site_name']:
         notes.append(f"name: {current['site_name']} -> {changes['site_name']}")
     if 'logo_url' in changes:
-        notes.append('logo removed' if changes['logo_url'] is None else 'new logo')
+        notes.append('email logo removed' if changes['logo_url'] is None else 'new email logo')
+    if 'auth_logo_url' in changes:
+        notes.append('sign-in logo removed' if changes['auth_logo_url'] is None else 'new sign-in logo')
     if 'app_icon_public_id' in changes:
         notes.append('app icon back to default' if changes['app_icon_public_id'] is None else 'new app icon')
     site_settings.save_settings(**changes)

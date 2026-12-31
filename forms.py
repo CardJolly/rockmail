@@ -202,11 +202,18 @@ class SiteSettingsForm(FlaskForm):
         DataRequired(message='Enter the site name.'),
         Length(max=40, message='Site name can be at most 40 characters.'),
     ])
-    logo = FileField('Logo', validators=[
+    # Shown inside every email on the mail page.
+    logo = FileField('Email logo', validators=[
         FileAllowed(['jpg', 'jpeg', 'png', 'webp'], 'Only JPEG, PNG or WebP pictures.'),
         FileSize(max_size=MAX_PICTURE_BYTES, message='Logo must be 2 MB or smaller.'),
     ])
     remove_logo = BooleanField()
+    # Shown above the sign-in and register forms.
+    auth_logo = FileField('Sign-in page logo', validators=[
+        FileAllowed(['jpg', 'jpeg', 'png', 'webp'], 'Only JPEG, PNG or WebP pictures.'),
+        FileSize(max_size=MAX_PICTURE_BYTES, message='Logo must be 2 MB or smaller.'),
+    ])
+    remove_auth_logo = BooleanField()
     app_icon = FileField('App icon', validators=[
         FileAllowed(['jpg', 'jpeg', 'png', 'webp'], 'Only JPEG, PNG or WebP pictures.'),
         FileSize(max_size=MAX_PICTURE_BYTES, message='App icon must be 2 MB or smaller.'),

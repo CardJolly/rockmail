@@ -166,7 +166,8 @@ def create_app():
         settings = site_settings.get_settings()
         return {
             'site_name': settings['site_name'],
-            'brand_logo_url': settings['logo_url'],
+            'brand_logo_url': settings['logo_url'],        # inside emails on the mail page
+            'auth_logo_url': settings['auth_logo_url'],    # above the sign-in and register forms
             'maintenance_on': settings['maintenance_on'],
             'pause_contact': {
                 'name': settings['pause_contact_name'],

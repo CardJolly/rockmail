@@ -10,7 +10,7 @@ DEFAULT_SITE_NAME = 'RockMail'
 KEYS = ('site_name', 'logo_url', 'logo_public_id',
         'maintenance_on', 'maintenance_message', 'registration_paused', 'resets_paused',
         'login_paused', 'pause_contact_name', 'pause_contact_app', 'pause_contact_link', 'access_pass_days',
-        'app_icon_public_id')
+        'app_icon_public_id', 'auth_logo_url', 'auth_logo_public_id')
 SWITCHES = ('maintenance_on', 'registration_paused', 'resets_paused', 'login_paused')
 DEFAULT_PASS_DAYS = (14, 30)
 MAX_PASS_DAYS = 365
@@ -29,7 +29,8 @@ def get_settings():
         values.setdefault('logo_url', None)
         values.setdefault('logo_public_id', None)
         values.setdefault('maintenance_message', None)
-        for key in ('pause_contact_name', 'pause_contact_app', 'pause_contact_link', 'app_icon_public_id'):
+        for key in ('pause_contact_name', 'pause_contact_app', 'pause_contact_link', 'app_icon_public_id',
+                    'auth_logo_url', 'auth_logo_public_id'):
             values.setdefault(key, None)
         values['access_pass_days'] = parse_pass_days(values.get('access_pass_days'))
         for key in SWITCHES:

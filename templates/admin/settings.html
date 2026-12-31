@@ -11,23 +11,33 @@
         {% for e in form.site_name.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
     </label>
 
-    <div class="field">
-        <span class="field-label">Logo</span>
+    {% macro logo_field(file_field, remove_field, url, key, help, default_text) %}
+    <div class="field" data-logo-field>
+        <span class="field-label">{{ file_field.label.text }}</span>
         <div class="logo-row">
-            <div class="logo-preview" id="logoPreview">
-                <img id="logoImg" alt=""{% if logo_url %} src="{{ logo_url }}"{% else %} hidden{% endif %}>
-                <span id="logoNone" class="muted small"{% if logo_url %} hidden{% endif %}>No logo (the default one is used)</span>
+            <div class="logo-preview">
+                <img data-logo-img alt=""{% if url %} src="{{ url }}"{% else %} hidden{% endif %}>
+                <span data-logo-none class="muted small"{% if url %} hidden{% endif %}>{{ default_text }}</span>
             </div>
             <div class="logo-actions">
-                <label for="logo" class="btn">{{ 'Change logo' if logo_url else 'Upload logo' }}</label>
-                <button type="button" class="btn" id="logoRemove"{% if not logo_url %} hidden{% endif %}>Remove</button>
+                <label for="{{ key }}" class="btn">{{ 'Change logo' if url else 'Upload logo' }}</label>
+                <button type="button" class="btn" data-logo-remove{% if not url %} hidden{% endif %}>Remove</button>
             </div>
         </div>
-        {{ form.logo(id='logo', accept='image/jpeg,image/png,image/webp', class='visually-hidden') }}
-        {{ form.remove_logo(id='removeLogo', class='visually-hidden', tabindex='-1', **{'aria-hidden': 'true'}) }}
-        <span class="muted small">Shows at the top of every email and on the sign-in pages. JPEG, PNG or WebP, up to 2 MB. A transparent PNG looks best on the dark background.</span>
-        {% for e in form.logo.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+        {{ file_field(id=key, accept='image/jpeg,image/png,image/webp', class='visually-hidden', **{'data-logo-input': ''}) }}
+        {{ remove_field(id=key ~ 'Remove', class='visually-hidden', tabindex='-1', **{'aria-hidden': 'true', 'data-logo-flag': ''}) }}
+        <span class="muted small">{{ help }}</span>
+        {% for e in file_field.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
     </div>
+    {% endmacro %}
+
+    {{ logo_field(form.auth_logo, form.remove_auth_logo, auth_logo_url, 'authLogo',
+                  'Shows above the sign-in, register and password pages. JPEG, PNG or WebP, up to 2 MB. A transparent PNG looks best on the dark background.',
+                  'No logo: the site name is shown as text') }}
+
+    {{ logo_field(form.logo, form.remove_logo, logo_url, 'logo',
+                  'Shows at the top of every email on the mail page. JPEG, PNG or WebP, up to 2 MB. A transparent PNG looks best on the dark background.',
+                  'No logo: the default Rocketstrade logo is used') }}
 
     <div class="field">
         <span class="field-label">App icon</span>
@@ -53,12 +63,13 @@
 {% endblock %}
 {% block scripts %}
 <script>
-    (function() {
-        const input = document.getElementById('logo');
-        const img = document.getElementById('logoImg');
-        const none = document.getElementById('logoNone');
-        const remove = document.getElementById('logoRemove');
-        const flag = document.getElementById('removeLogo');
+    // Logo uploads: preview a picked file; Remove goes back to the default.
+    document.querySelectorAll('[data-logo-field]').forEach(function(field) {
+        const input = field.querySelector('[data-logo-input]');
+        const img = field.querySelector('[data-logo-img]');
+        const none = field.querySelector('[data-logo-none]');
+        const remove = field.querySelector('[data-logo-remove]');
+        const flag = field.querySelector('[data-logo-flag]');
         function show(src) {
             if (src) img.src = src; else img.removeAttribute('src');
             img.hidden = !src;
@@ -69,7 +80,7 @@
             if (this.files[0]) { flag.checked = false; show(URL.createObjectURL(this.files[0])); }
         });
         remove.addEventListener('click', function() { input.value = ''; flag.checked = true; show(''); });
-    })();
+    });
 
     (function() {
         const input = document.getElementById('appIcon');
