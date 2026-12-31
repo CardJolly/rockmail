@@ -1,8 +1,8 @@
-{# "You can't sign in right now. Contact izzy on Telegram." built from the admin's contact details. #}
+{# "You don't have access. Contact izzy on Telegram for access." built from the admin's contact details. #}
 <div class="auth-flash auth-flash-error" role="alert">
-    You can't sign in right now.
+    You don't have access.
     {%- if pause_contact.name %} Contact
         {% if pause_contact.link %}<a class="auth-flash-link" href="{{ pause_contact.link }}" target="_blank" rel="noopener noreferrer">{{ pause_contact.name }}</a>{% else %}{{ pause_contact.name }}{% endif %}
-        {%- if pause_contact.app %} on {{ pause_contact.app }}{% endif %}.
+        {%- if pause_contact.app %} on {{ pause_contact.app }}{% endif %} for access.
     {%- endif %}
 </div>

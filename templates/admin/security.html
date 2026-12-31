@@ -198,7 +198,7 @@
         const link = document.getElementById('contactLink');
         const out = document.getElementById('pausePreview');
         function render() {
-            out.textContent = "You can't sign in right now.";
+            out.textContent = "You don't have access.";
             const n = name.value.trim();
             if (!n) return;
             out.append(' Contact ');
@@ -213,7 +213,7 @@
                 out.append(n);
             }
             const a = app.value.trim();
-            out.append((a ? ' on ' + a : '') + '.');
+            out.append((a ? ' on ' + a : '') + ' for access.');
         }
         [name, app, link].forEach(el => el.addEventListener('input', render));
         render();
