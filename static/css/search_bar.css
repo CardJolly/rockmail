@@ -5,9 +5,9 @@
 }
 
 :root {
-    /* Space kept under the bottom bar on phones with a home bar: a quarter of what the phone reserves
-       (about 8px instead of 34px on iPhone), so the icons sit lower but stay clear of the home-bar swipe. */
-    --home-gap: calc(env(safe-area-inset-bottom) * 0.25);
+    /* Extra space under the bottom bar on phones with a home bar. 0 = the bar sits right at the bottom;
+       the icons are still in the middle of its 64px row, above the home-bar line. Raise to e.g. 0.25 for more room. */
+    --home-gap: calc(env(safe-area-inset-bottom) * 0);
 }
 
 body {
