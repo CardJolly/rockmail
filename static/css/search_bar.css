@@ -8,6 +8,8 @@
     /* Extra space under the bottom bar on phones with a home bar. 0 = the bar sits right at the bottom;
        the icons are still in the middle of its 64px row, above the home-bar line. Raise to e.g. 0.25 for more room. */
     --home-gap: calc(env(safe-area-inset-bottom) * 0);
+    /* On phones with a home bar, the Mail/Meet icons sit this much lower inside the bar (0 elsewhere). */
+    --nav-drop: min(6px, env(safe-area-inset-bottom));
 }
 
 body {
@@ -240,6 +242,7 @@ body {
     bottom: 0;
     height: calc(64px + var(--home-gap));
     padding-bottom: var(--home-gap);
+    padding-top: calc(var(--nav-drop) * 2);
     background: #1e1f21;
     display: flex;
     z-index: 90;
@@ -309,7 +312,7 @@ body {
 
 .floating-compose {
     position: fixed;
-    bottom: calc(80px + var(--home-gap));
+    bottom: calc(80px + var(--home-gap) - var(--nav-drop));
     right: 16px;
     height: 56px;
     padding: 0 22px 0 18px;
